@@ -31,6 +31,17 @@ public class LinuxManager {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Process proc;
     private OutputStream stdin;
+    private final StringBuilder logBuf = new StringBuilder();
+    private final java.text.SimpleDateFormat ts = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US);
+
+    public synchronized void log(String msg) {
+        String line = ts.format(new java.util.Date()) + "  " + msg;
+        logBuf.append(line).append("\n");
+        if (logBuf.length() > 40000) logBuf.delete(0, logBuf.length() - 40000);
+        out("[log] " + msg + "\n");
+    }
+    public synchronized String getLog() { return logBuf.toString(); }
+    public synchronized void clearLog() { logBuf.setLength(0); }
 
     public LinuxManager(Context c, WebView w) { ctx = c; web = w; }
 
@@ -76,14 +87,17 @@ public class LinuxManager {
         new Thread(new Runnable() {
             public void run() {
                 try {
+                    log("install start (abi=" + abi() + ", url=" + rootfsUrl() + ")");
                     File tb = tarball();
                     if (!tb.exists() || tb.length() < 100000) {
                         progress(1, "Download shuru: " + rootfsUrl());
+                        long t0 = System.currentTimeMillis();
                         HttpURLConnection c = (HttpURLConnection) new URL(rootfsUrl()).openConnection();
                         c.setConnectTimeout(20000);
                         c.setReadTimeout(30000);
                         c.setInstanceFollowRedirects(true);
                         int code = c.getResponseCode();
+                        log("download HTTP " + code + " contentLength=" + c.getContentLength());
                         if (code != 200) { fail("Download fail (HTTP " + code + "). Internet check karo, phir Dobara try."); return; }
                         int total = c.getContentLength();
                         InputStream in = c.getInputStream();
@@ -97,17 +111,24 @@ public class LinuxManager {
                             if (pct != lastPct) { lastPct = pct; progress(Math.max(1, pct), "Download " + (got / 1024 / 1024) + " MB" + (total > 0 ? " / " + (total / 1024 / 1024) + " MB" : "")); }
                         }
                         fos.close(); in.close();
+                        log("download end: " + got + " bytes in " + (System.currentTimeMillis() - t0) + " ms");
                         if (got < 100000) { fail("Download adhoora (" + got + " bytes). Dobara try karo."); return; }
                     } else progress(60, "Pehle se download hai");
 
                     progress(62, "Extract ho raha hai...");
+                    log("extract start -> " + rootfs().getAbsolutePath());
+                    long te = System.currentTimeMillis();
                     File rf = rootfs();
                     if (!rf.exists()) rf.mkdirs();
                     int files = extractTarGz(tb, rf);
+                    log("extract end: " + files + " files in " + (System.currentTimeMillis() - te) + " ms");
                     if (!new File(rf, "bin/sh").exists()) { fail("Extract ke baad bin/sh nahi mila (" + files + " files). Rootfs kharab - Reset karke dobara try karo."); return; }
                     progress(100, "Ho gaya: " + files + " files");
                     js("window.__linuxInstalled && window.__linuxInstalled(" + files + ")");
                 } catch (Exception e) {
+                    StringBuilder st = new StringBuilder();
+                    for (int i = 0; i < Math.min(4, e.getStackTrace().length); i++) st.append("\n  at ").append(e.getStackTrace()[i]);
+                    log("install ERROR: " + e.getClass().getName() + ": " + e.getMessage() + st);
                     fail("Error: " + e.getClass().getSimpleName() + " - " + e.getMessage());
                 }
             }
@@ -195,6 +216,7 @@ public class LinuxManager {
         if (!isInstalled()) { fail("Linux install nahi hai. Pehle Install dabao."); return; }
         try {
             String proot = prootPath();
+            log("shell start: proot=" + proot + " rootfs=" + rootfs().getAbsolutePath());
             if (!new File(proot).exists()) { fail("proot binary nahi mili (" + proot + "). APK dobara install karo."); return; }
             String[] base = new String[]{ proot, "-0", "-r", rootfs().getAbsolutePath(),
                 "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/sdcard",
@@ -205,21 +227,34 @@ public class LinuxManager {
             ProcessBuilder pb = new ProcessBuilder(base);
             pb.redirectErrorStream(true);
             pb.environment().put("PROOT_TMP_DIR", dir().getAbsolutePath());
+            StringBuilder cmdline = new StringBuilder();
+            for (String a : base) cmdline.append(a).append(' ');
+            log("cmd: " + cmdline);
             proc = pb.start();
             stdin = proc.getOutputStream();
             out("Alpine Linux chalu (proot).\n");
             new Thread(new Runnable() {
                 public void run() {
+                    int lines = 0;
                     try {
                         BufferedReader r = new BufferedReader(new InputStreamReader(proc.getInputStream()));
                         String line;
-                        while ((line = r.readLine()) != null) out(line + "\n");
-                    } catch (Exception e) { }
-                    out("\n[shell band ho gaya]\n");
+                        while ((line = r.readLine()) != null) {
+                            out(line + "\n");
+                            if (lines < 10) { log("out: " + line); lines++; }
+                        }
+                    } catch (Exception e) { log("reader error: " + e.getMessage()); }
+                    int code = -999;
+                    try { code = proc.waitFor(); } catch (Exception e) { }
+                    log("shell exit code=" + code);
+                    out("\n[shell band ho gaya, exit " + code + "]\n");
                     js("window.__linuxExit && window.__linuxExit()");
                 }
             }).start();
         } catch (Exception e) {
+            StringBuilder st = new StringBuilder();
+            for (int i = 0; i < Math.min(4, e.getStackTrace().length); i++) st.append("\n  at ").append(e.getStackTrace()[i]);
+            log("shell start ERROR: " + e.getClass().getName() + ": " + e.getMessage() + st);
             fail("Shell start nahi hui: " + e.getClass().getSimpleName() + " - " + e.getMessage());
         }
     }
@@ -238,6 +273,7 @@ public class LinuxManager {
     }
 
     public void reset() {
+        log("reset: rootfs + tarball delete");
         stop();
         deleteTree(rootfs());
         File tb = tarball(); if (tb.exists()) tb.delete();

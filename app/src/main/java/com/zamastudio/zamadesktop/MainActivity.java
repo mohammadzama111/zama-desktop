@@ -274,6 +274,41 @@ public class MainActivity extends Activity {
         public void linuxReset() { linux.reset(); }
 
         @JavascriptInterface
+        public String linuxLog() { return linux.getLog(); }
+
+        @JavascriptInterface
+        public void linuxClearLog() { linux.clearLog(); }
+
+        @JavascriptInterface
+        public String saveLog() {
+            String text = linux.getLog();
+            String stamp = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date());
+            String body = "Zama Desktop log\n" + stamp + "\n" + infoLine() + "\n---\n" + text;
+            try {
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "ZamaDesktop");
+                if (!dir.exists()) dir.mkdirs();
+                File f = new File(dir, "log.txt");
+                FileOutputStream fo = new FileOutputStream(f);
+                fo.write(body.getBytes("UTF-8"));
+                fo.close();
+                return f.getAbsolutePath();
+            } catch (Exception e) {
+                try {
+                    File f = new File(getExternalFilesDir(null), "log.txt");
+                    FileOutputStream fo = new FileOutputStream(f);
+                    fo.write(body.getBytes("UTF-8"));
+                    fo.close();
+                    return f.getAbsolutePath();
+                } catch (Exception e2) { return "error: " + e2.getMessage(); }
+            }
+        }
+
+        private String infoLine() {
+            return "model=" + Build.MANUFACTURER + " " + Build.MODEL + " android=" + Build.VERSION.RELEASE
+                + " sdk=" + Build.VERSION.SDK_INT + " abi=" + (Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "-");
+        }
+
+        @JavascriptInterface
         public String linuxList(String sub) { return linux.listRootfs(sub); }
 
         @JavascriptInterface

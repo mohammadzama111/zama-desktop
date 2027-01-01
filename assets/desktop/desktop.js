@@ -717,8 +717,12 @@
       window.__linuxExit = function () { log('[shell band]'); inRow.style.display = 'none'; };
       window.__linuxReset = function () { log('[reset ho gaya]'); };
 
+      var logBtn = el('button', 'btn', 'Log');
+      logBtn.style.cssText = 'margin:8px;padding:10px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#cfd9e8;font-weight:600;width:calc(100% - 16px)';
+      logBtn.onclick = function () { openLogWindow(); };
       wrap.appendChild(head);
       wrap.appendChild(out);
+      wrap.appendChild(logBtn);
       wrap.appendChild(inRow);
       inRow.style.display = 'none';
       rec.body.appendChild(wrap);
@@ -727,6 +731,40 @@
       return rec;
     }
   };
+
+
+  function openLogWindow() {
+    var rec = makeWindow({ title: 'Log', w: 340, h: 420 });
+    var wrap = el('div', 'notes');
+    wrap.style.padding = '8px';
+    var ta = el('textarea');
+    ta.readOnly = true;
+    ta.style.cssText = 'flex:1;font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#05080f;color:#c9e6ff;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px;white-space:pre';
+    ta.value = (B && B.linuxLog) ? B.linuxLog() : 'Browser test: phone par log milega.';
+    var row = el('div');
+    row.style.cssText = 'display:flex;gap:8px;margin-top:8px';
+    var copy = el('button', 'btn', 'Copy');
+    copy.style.cssText = 'flex:1;padding:11px;border-radius:10px;border:0;background:#4f7cff;color:#fff;font-weight:700';
+    copy.onclick = function () {
+      ta.select();
+      try { document.execCommand('copy'); toast('Copy ho gaya'); } catch (e) { toast('Copy nahi hua - select karke copy karo'); }
+    };
+    var save = el('button', 'btn', 'File me save');
+    save.style.cssText = 'flex:1;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#cfd9e8;font-weight:700';
+    save.onclick = function () {
+      var p = (B && B.saveLog) ? B.saveLog() : '';
+      toast(p && p.indexOf('error') !== 0 ? 'Save: ' + p : ('Save fail: ' + p));
+    };
+    var refresh = el('button', 'btn', 'Refresh');
+    refresh.style.cssText = 'padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#cfd9e8;font-weight:700';
+    refresh.onclick = function () { ta.value = (B && B.linuxLog) ? B.linuxLog() : ta.value; };
+    row.appendChild(copy); row.appendChild(save); row.appendChild(refresh);
+    wrap.appendChild(ta); wrap.appendChild(row);
+    rec.body.appendChild(wrap);
+    return rec;
+  }
+
+  APPS.log = { title: 'Log', open: function () { return openLogWindow(); } };
 
   APPS.help = {
     title: 'Madad',
@@ -872,6 +910,7 @@
       return { app: 'editor', arg: f ? f[1] : null };
     }
     if (has('browser', 'internet', 'website')) return { app: 'browser', arg: url ? url[0] : null };
+    if (has('log', 'error', 'galti')) return { app: 'log' };
     if (has('linux', 'alpine', 'debian', 'proot')) return { app: 'linux' };
     if (has('apps', 'store', 'install', 'app kholo')) return { app: 'store' };
     if (has('setting', 'system info', 'info')) return { app: 'settings' };
