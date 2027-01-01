@@ -65,6 +65,7 @@
     editor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 4l5 5-9.5 9.5L4 20l1.5-6.5z"/><path d="M13 6l5 5"/></svg>',
     browser: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 2.5 14.6 0 17M12 3.5c-2.5 2.4-2.5 14.6 0 17"/></svg>',
     settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>',
+    linux: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 9a3 3 0 0 1 6 0v3c0 2 2 3 2 5a4 4 0 0 1-8 0c0-2 2-3 2-5z"/><path d="M10 9h4M8 20h8"/></svg>',
     help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h8l4 4V21H6z"/><path d="M14 3.5V8h4"/></svg>',
@@ -430,6 +431,7 @@
     { id: 'media', name: 'Media Player', cat: 'Media', size: '0.2 MB', desc: 'Video/audio file chalao' },
     { id: 'archive', name: 'Archive', cat: 'Tools', size: '0.3 MB', desc: 'ZIP kholo aur banao' },
     { id: 'snap', name: 'Screenshot', cat: 'Tools', size: '0.1 MB', desc: 'Desktop ka screenshot /sdcard me save' },
+    { id: 'linux', name: 'Linux (Alpine)', cat: 'Dev', size: 'built-in + 3.9 MB download', builtin: true, desc: 'Asli Linux shell - proot, Alpine rootfs (ek baar download)' },
     {"id": "g-godot", "name": "Godot", "cat": "Game", "external": true, "size": "PC tool", "ram": "2 GB (sirf editor)", "phone": "nahi", "desc": "3D/2D engine. 3 GB phone par khulega par kaam nahi karega - editor akela 2 GB RAM maangta hai. Android editor arm64-only hai.", "link": "https://godotengine.org/download"},
     {"id": "g-gdevelop", "name": "GDevelop", "cat": "Game", "external": true, "size": "PC tool", "ram": "4 GB", "phone": "nahi", "desc": "No-code 2D/3D game maker. Desktop editor hai, phone par nahi chalta.", "link": "https://gdevelop.io/download"},
     {"id": "g-defold", "name": "Defold", "cat": "Game", "external": true, "size": "PC tool", "ram": "1 GB", "phone": "nahi", "desc": "Halka 2D/3D engine. Editor PC/Mac/Linux ke liye - phone par nahi.", "link": "https://defold.com/download/"},
@@ -646,6 +648,86 @@
     }
   };
 
+
+  /* ---------------- Linux window (Alpine + proot) ---------------- */
+  APPS.linux = {
+    title: 'Linux',
+    open: function () {
+      var rec = makeWindow({ title: 'Linux (Alpine)', w: 340, h: 430 });
+      var wrap = el('div', 'term');
+      var info = B && B.linuxInfo ? JSON.parse(B.linuxInfo() || '{}') : { installed: false, sizeMb: 3.9, abi: 'browser-test', proot: false };
+      var out = el('div', 'out');
+      var inRow = el('div', 'in');
+      var head = el('div', 'files');
+      head.style.padding = '8px';
+
+      function log(t, cls) { var d = el('div', cls || ''); d.textContent = t; out.appendChild(d); out.scrollTop = out.scrollHeight; }
+
+      function renderInstall() {
+        head.innerHTML = '<div class="crumb">Linux layer - Alpine (proot)</div>' +
+          '<div class="frow"><div class="nm" style="white-space:normal">' +
+          'Download: <b>' + esc(info.sizeMb || 3.9) + ' MB</b> (ek baar), phone me khulta hai, internet sirf download ke liye.<br>' +
+          'ABI: ' + esc(info.abi || '-') + ' · proot: ' + (info.proot ? 'mila' : 'APK me nahi mila') +
+          '</div></div>' +
+          '<div style="padding:8px 4px"><div id="lprog" style="height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden">' +
+          '<div id="lbar" style="height:100%;width:0%;background:#4f7cff;transition:width .3s"></div></div>' +
+          '<div id="lnote" class="mt" style="margin-top:6px">Install dabao</div></div>';
+        var b = el('button', 'btn', 'Install Linux');
+        b.style.cssText = 'margin:4px 8px 8px;padding:12px;border-radius:11px;border:0;background:#4f7cff;color:#fff;font-weight:700;width:calc(100% - 16px)';
+        b.onclick = function () {
+          if (!B || !B.linuxInstall) { toast('Browser test: phone par download hoga'); return; }
+          b.textContent = 'Download ho raha hai...'; b.disabled = true;
+          B.linuxInstall();
+        };
+        var r = el('button', 'btn', 'Reset');
+        r.style.cssText = 'margin:0 8px;padding:10px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#cfd9e8;font-weight:600;width:calc(100% - 16px)';
+        r.onclick = function () { if (B && B.linuxReset) { B.linuxReset(); info.installed = false; renderInstall(); toast('Reset ho gaya'); } };
+        head.appendChild(b); head.appendChild(r);
+      }
+
+      function renderTerm() {
+        head.innerHTML = '<div class="crumb">Alpine Linux - /root</div>';
+        inRow.innerHTML = '<span>$</span><input id="linCmd" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ls, apk add nano, cat /etc/os-release">';
+        var inp = inRow.querySelector('#linCmd');
+        inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            var v = inp.value; inp.value = '';
+            log('$ ' + v, 'cmd');
+            if (B && B.linuxWrite) B.linuxWrite(v);
+          }
+        });
+        inRow.style.display = 'flex';
+        if (B && B.linuxStart) B.linuxStart();
+      }
+
+      window.__linuxProgress = function (pct, note) {
+        var bar = document.getElementById('lbar'), nt = document.getElementById('lnote');
+        if (bar) bar.style.width = pct + '%';
+        if (nt) nt.textContent = note || '';
+      };
+      window.__linuxOut = function (t) { log(String(t).replace(/\n$/, '')); };
+      window.__linuxError = function (msg) {
+        log('ERROR: ' + msg, 'err');
+        var nt = document.getElementById('lnote');
+        if (nt) nt.innerHTML = '<span style="color:#ff8b8b">' + esc(msg) + '</span> - "Dobara try" dabao';
+        var b = document.querySelector('.win .btn');
+        if (b) { b.disabled = false; b.textContent = 'Dobara try'; }
+      };
+      window.__linuxInstalled = function (n) { toast('Linux install ho gaya (' + n + ' files)'); info.installed = true; renderTerm(); };
+      window.__linuxExit = function () { log('[shell band]'); inRow.style.display = 'none'; };
+      window.__linuxReset = function () { log('[reset ho gaya]'); };
+
+      wrap.appendChild(head);
+      wrap.appendChild(out);
+      wrap.appendChild(inRow);
+      inRow.style.display = 'none';
+      rec.body.appendChild(wrap);
+      if (info.installed) renderTerm(); else renderInstall();
+      rec.app = { onClose: function () { if (B && B.linuxStop) B.linuxStop(); } };
+      return rec;
+    }
+  };
+
   APPS.help = {
     title: 'Madad',
     open: function () {
@@ -663,7 +745,7 @@
 
   /* ---------------- desktop icons ---------------- */
   var DESK = [
-    ['files', 'Files', '📁'], ['terminal', 'Terminal', '⌨️'], ['store', 'Apps', '🛍️'],
+    ['files', 'Files', '📁'], ['terminal', 'Terminal', '⌨️'], ['linux', 'Linux', '🐧'], ['store', 'Apps', '🛍️'],
     ['notes', 'Notes', '📝'], ['editor', 'Editor', '📄'], ['browser', 'Browser', '🌐'], ['settings', 'Settings', '⚙️']
   ];
   var iconsBox = document.getElementById('icons');
@@ -790,6 +872,7 @@
       return { app: 'editor', arg: f ? f[1] : null };
     }
     if (has('browser', 'internet', 'website')) return { app: 'browser', arg: url ? url[0] : null };
+    if (has('linux', 'alpine', 'debian', 'proot')) return { app: 'linux' };
     if (has('apps', 'store', 'install', 'app kholo')) return { app: 'store' };
     if (has('setting', 'system info', 'info')) return { app: 'settings' };
     if (has('madad', 'help', 'kya kar sakta')) return { app: 'help' };

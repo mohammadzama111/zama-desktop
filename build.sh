@@ -18,6 +18,8 @@ javac -encoding UTF-8 -source 8 -target 8 -classpath "$AJ" -d build/classes buil
 "$BT/d8" --lib "$AJ" --min-api 21 --output build/dex $(find build/classes -name '*.class')
 cp build/base.apk build/unsigned.apk
 (cd build && zip -q -j unsigned.apk dex/classes.dex)
+# proot binaries -> lib/<abi>/libproot.so (Android inhe nativeLibraryDir me extract karta hai = executable)
+if [ -d ../native/lib ]; then (cd ../native && zip -q -r ../app/build/unsigned.apk lib); fi
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 KS=../zama-desktop.jks
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:zamadesktop2027 --key-pass pass:zamadesktop2027 --out "../$OUT" build/aligned.apk

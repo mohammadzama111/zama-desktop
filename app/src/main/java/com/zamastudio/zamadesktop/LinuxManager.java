@@ -1,0 +1,263 @@
+package com.zamastudio.zamadesktop;
+
+import android.content.Context;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.WebView;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.zip.GZIPInputStream;
+
+/**
+ * Linux layer: Alpine rootfs download + extract + proot se chalana.
+ * Sab kuch app ke apne storage me - koi root nahi chahiye.
+ */
+public class LinuxManager {
+    public static final String ALPINE_ARM64 = "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/aarch64/alpine-minirootfs-3.20.3-aarch64.tar.gz";
+    public static final String ALPINE_ARMV7 = "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/armv7/alpine-minirootfs-3.20.3-armv7.tar.gz";
+
+    private final Context ctx;
+    private final WebView web;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private Process proc;
+    private OutputStream stdin;
+
+    public LinuxManager(Context c, WebView w) { ctx = c; web = w; }
+
+    private File dir() { File d = new File(ctx.getFilesDir(), "linux"); if (!d.exists()) d.mkdirs(); return d; }
+    public File rootfs() { return new File(dir(), "rootfs"); }
+    public File tarball() { return new File(dir(), "alpine.tar.gz"); }
+
+    public boolean isInstalled() {
+        File sh = new File(rootfs(), "bin/sh");
+        return sh.exists();
+    }
+
+    public String prootPath() {
+        String libs = ctx.getApplicationInfo().nativeLibraryDir;
+        File f = new File(libs, "libproot.so");
+        return f.getAbsolutePath();
+    }
+
+    private String abi() {
+        return Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "armeabi-v7a";
+    }
+
+    public String rootfsUrl() {
+        String a = abi();
+        return a.startsWith("arm64") || a.startsWith("x86_64") ? ALPINE_ARM64 : ALPINE_ARMV7;
+    }
+
+    private void js(final String code) {
+        ui.post(new Runnable() { public void run() { try { web.evaluateJavascript(code, null); } catch (Exception e) { } } });
+    }
+    private void progress(int pct, String note) {
+        js("window.__linuxProgress && window.__linuxProgress(" + pct + "," + q(note) + ")");
+    }
+    private void out(String text) { js("window.__linuxOut && window.__linuxOut(" + q(text) + ")"); }
+    private void fail(String msg) { js("window.__linuxError && window.__linuxError(" + q(msg) + ")"); }
+    private static String q(String s) {
+        if (s == null) return "''";
+        return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n").replace("\r", "") + "'";
+    }
+
+    /** download + extract - background thread me */
+    public void install() {
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    File tb = tarball();
+                    if (!tb.exists() || tb.length() < 100000) {
+                        progress(1, "Download shuru: " + rootfsUrl());
+                        HttpURLConnection c = (HttpURLConnection) new URL(rootfsUrl()).openConnection();
+                        c.setConnectTimeout(20000);
+                        c.setReadTimeout(30000);
+                        c.setInstanceFollowRedirects(true);
+                        int code = c.getResponseCode();
+                        if (code != 200) { fail("Download fail (HTTP " + code + "). Internet check karo, phir Dobara try."); return; }
+                        int total = c.getContentLength();
+                        InputStream in = c.getInputStream();
+                        FileOutputStream fos = new FileOutputStream(tb);
+                        byte[] buf = new byte[16384];
+                        long got = 0; int n; int lastPct = -1;
+                        while ((n = in.read(buf)) > 0) {
+                            fos.write(buf, 0, n);
+                            got += n;
+                            int pct = total > 0 ? (int) (got * 60 / total) : 30;
+                            if (pct != lastPct) { lastPct = pct; progress(Math.max(1, pct), "Download " + (got / 1024 / 1024) + " MB" + (total > 0 ? " / " + (total / 1024 / 1024) + " MB" : "")); }
+                        }
+                        fos.close(); in.close();
+                        if (got < 100000) { fail("Download adhoora (" + got + " bytes). Dobara try karo."); return; }
+                    } else progress(60, "Pehle se download hai");
+
+                    progress(62, "Extract ho raha hai...");
+                    File rf = rootfs();
+                    if (!rf.exists()) rf.mkdirs();
+                    int files = extractTarGz(tb, rf);
+                    if (!new File(rf, "bin/sh").exists()) { fail("Extract ke baad bin/sh nahi mila (" + files + " files). Rootfs kharab - Reset karke dobara try karo."); return; }
+                    progress(100, "Ho gaya: " + files + " files");
+                    js("window.__linuxInstalled && window.__linuxInstalled(" + files + ")");
+                } catch (Exception e) {
+                    fail("Error: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+                }
+            }
+        }).start();
+    }
+
+    private int extractTarGz(File tar, File dest) throws IOException {
+        GZIPInputStream gz = new GZIPInputStream(new FileInputStream(tar), 65536);
+        byte[] header = new byte[512];
+        int count = 0;
+        String longName = null;
+        while (true) {
+            int read = readFully(gz, header, 512);
+            if (read < 512) break;
+            boolean empty = true;
+            for (int i = 0; i < 512; i++) if (header[i] != 0) { empty = false; break; }
+            if (empty) break;
+            String name = new String(header, 0, 100, "UTF-8").trim();
+            if (name.length() == 0) break;
+            if (name.startsWith("./")) name = name.substring(2);
+            long size = parseOctal(header, 124, 12);
+            char type = (char) header[156];
+            if (type == 'L') { // long name
+                byte[] buf = new byte[(int) size];
+                readFully(gz, buf, (int) size);
+                longName = new String(buf, "UTF-8").trim();
+                skipPadding(gz, size);
+                continue;
+            }
+            if (longName != null) { name = longName; longName = null; }
+            File f = new File(dest, name);
+            if (type == '5') { f.mkdirs(); }
+            else if (type == '0' || type == 0) {
+                if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                FileOutputStream fos = new FileOutputStream(f);
+                long left = size;
+                byte[] buf = new byte[16384];
+                while (left > 0) {
+                    int n = gz.read(buf, 0, (int) Math.min(buf.length, left));
+                    if (n <= 0) break;
+                    fos.write(buf, 0, n);
+                    left -= n;
+                }
+                fos.close();
+                count++;
+            } else if (type == '2') { // symlink
+                String target = new String(header, 157, 100, "UTF-8").trim();
+                if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                try { Runtime.getRuntime().exec(new String[]{"ln", "-sf", target, f.getAbsolutePath()}).waitFor(); } catch (Exception e) { }
+            }
+            skipPadding(gz, size);
+        }
+        gz.close();
+        return count;
+    }
+
+    private static void skipPadding(InputStream in, long size) throws IOException {
+        long pad = (512 - (size % 512)) % 512;
+        byte[] b = new byte[(int) pad];
+        readFully(in, b, (int) pad);
+    }
+    private static int readFully(InputStream in, byte[] b, int len) throws IOException {
+        int off = 0;
+        while (off < len) {
+            int n = in.read(b, off, len - off);
+            if (n <= 0) break;
+            off += n;
+        }
+        return off;
+    }
+    private static long parseOctal(byte[] h, int off, int len) {
+        long v = 0; boolean any = false;
+        for (int i = off; i < off + len; i++) {
+            byte c = h[i];
+            if (c == 0 || c == ' ') continue;
+            if (c < '0' || c > '7') break;
+            v = v * 8 + (c - '0'); any = true;
+        }
+        return any ? v : 0;
+    }
+
+    /** persistent shell - proot ke andar */
+    public synchronized void start() {
+        if (proc != null) { out("[shell pehle se chalu hai]\n"); return; }
+        if (!isInstalled()) { fail("Linux install nahi hai. Pehle Install dabao."); return; }
+        try {
+            String proot = prootPath();
+            if (!new File(proot).exists()) { fail("proot binary nahi mili (" + proot + "). APK dobara install karo."); return; }
+            String[] base = new String[]{ proot, "-0", "-r", rootfs().getAbsolutePath(),
+                "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/sdcard",
+                "-w", "/root",
+                "/usr/bin/env", "-i", "HOME=/root", "TERM=xterm-256color",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "/bin/sh", "-i" };
+            ProcessBuilder pb = new ProcessBuilder(base);
+            pb.redirectErrorStream(true);
+            pb.environment().put("PROOT_TMP_DIR", dir().getAbsolutePath());
+            proc = pb.start();
+            stdin = proc.getOutputStream();
+            out("Alpine Linux chalu (proot).\n");
+            new Thread(new Runnable() {
+                public void run() {
+                    try {
+                        BufferedReader r = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+                        String line;
+                        while ((line = r.readLine()) != null) out(line + "\n");
+                    } catch (Exception e) { }
+                    out("\n[shell band ho gaya]\n");
+                    js("window.__linuxExit && window.__linuxExit()");
+                }
+            }).start();
+        } catch (Exception e) {
+            fail("Shell start nahi hui: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
+    }
+
+    public synchronized void write(String cmd) {
+        if (proc == null || stdin == null) { start(); }
+        try {
+            if (stdin != null) { stdin.write((cmd + "\n").getBytes("UTF-8")); stdin.flush(); }
+        } catch (Exception e) { out("[write error: " + e.getMessage() + "]\n"); }
+    }
+
+    public synchronized void stop() {
+        try { if (stdin != null) stdin.write("exit\n".getBytes()); } catch (Exception e) { }
+        try { if (proc != null) proc.destroy(); } catch (Exception e) { }
+        proc = null; stdin = null;
+    }
+
+    public void reset() {
+        stop();
+        deleteTree(rootfs());
+        File tb = tarball(); if (tb.exists()) tb.delete();
+        js("window.__linuxReset && window.__linuxReset()");
+    }
+
+    private void deleteTree(File f) {
+        if (f == null || !f.exists()) return;
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        f.delete();
+    }
+
+    public String listRootfs(String sub) {
+        File d = new File(rootfs(), sub == null ? "" : sub);
+        StringBuilder sb = new StringBuilder();
+        File[] kids = d.listFiles();
+        if (kids == null) return "";
+        java.util.Arrays.sort(kids);
+        for (File k : kids) sb.append(k.getName()).append(k.isDirectory() ? "/" : "").append("\n");
+        return sb.toString();
+    }
+}

@@ -36,6 +36,7 @@ import java.util.zip.ZipOutputStream;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private LinuxManager linux;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
@@ -56,6 +57,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient());
+        linux = new LinuxManager(this, web);
         web.addJavascriptInterface(new Bridge(), "ZamaBridge");
         setContentView(web);
         web.loadUrl("file:///android_asset/desktop/index.html");
@@ -239,6 +241,40 @@ public class MainActivity extends Activity {
         public boolean uninstallApp(String id) {
             try { return deleteRec(new File(getFilesDir(), "apps/" + id)); } catch (Exception e) { return false; }
         }
+
+        @JavascriptInterface
+        public boolean linuxInstalled() { return linux.isInstalled(); }
+
+        @JavascriptInterface
+        public String linuxInfo() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("installed", linux.isInstalled());
+                o.put("abi", Build.SUPPORTED_ABIS[0]);
+                o.put("url", linux.rootfsUrl());
+                o.put("sizeMb", linux.rootfsUrl().contains("aarch64") ? 3.9 : 3.7);
+                o.put("proot", new File(linux.prootPath()).exists());
+            } catch (Exception e) { }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void linuxInstall() { linux.install(); }
+
+        @JavascriptInterface
+        public void linuxStart() { linux.start(); }
+
+        @JavascriptInterface
+        public void linuxWrite(String cmd) { linux.write(cmd); }
+
+        @JavascriptInterface
+        public void linuxStop() { linux.stop(); }
+
+        @JavascriptInterface
+        public void linuxReset() { linux.reset(); }
+
+        @JavascriptInterface
+        public String linuxList(String sub) { return linux.listRootfs(sub); }
 
         @JavascriptInterface
         public boolean openBrowser(String u) {
