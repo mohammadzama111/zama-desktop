@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8
+- Naye apps: Photos (DCIM/Pictures/Download se grid), Video Player (in-app + phone player), Music Player (mp3/m4a), Camera (phone camera se photo, /sdcard/DCIM/ZamaDesktop me), Clock (ghadi + timer + stopwatch + alarm), Weather (open-meteo, net ho to; net na ho to saaf message).
+- Guide ka bada view theek: asli 2-line samjhauti, animation bada (62% width), aur Files tutorial me asli harkat - file ek folder se doosre me jati hai, naam badalta hai, delete me gayab hoti hai.
+- Har naye app me "?" button se guide khulta hai.
+
 ## 0.7
 - Guide window (Start menu, desktop icon aur har window ke "?" button se): 8 chhote animated tutorials - drag, snap, right-click, keyboard, app kholna/band, Files ops, Linux install, Log nikalna. Koi video file nahi, sab SVG+CSS animation (APK chhoti rehti hai).
 - Pehli baar app kholne par 5-step tour: highlight + ek line Roman Hindi me + Skip button. Sirf ek baar dikhta hai.

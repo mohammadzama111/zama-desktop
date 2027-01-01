@@ -303,6 +303,45 @@ public class MainActivity extends Activity {
             }
         }
 
+        /* ---------------- v0.8: camera + alarm ---------------- */
+        @JavascriptInterface
+        public String takePhoto() {
+            try {
+                File dir = new File(sharedRoot(), "DCIM/ZamaDesktop");
+                if (!dir.exists()) dir.mkdirs();
+                File f = new File(dir, "zama-" + System.currentTimeMillis() + ".jpg");
+                Uri u = Uri.parse("content://com.zamastudio.zamadesktop.files" + f.getAbsolutePath());
+                Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+                i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, u);
+                i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                ui.post(() -> { try { startActivity(i); } catch (Exception ex) { } });
+                return f.getAbsolutePath();
+            } catch (Exception ex) { return "error: " + ex.getMessage(); }
+        }
+
+        @JavascriptInterface
+        public boolean setAlarm(int hour, int minute) {
+            try {
+                Intent i = new Intent(android.provider.AlarmClock.ACTION_SET_ALARM);
+                i.putExtra(android.provider.AlarmClock.EXTRA_HOUR, hour);
+                i.putExtra(android.provider.AlarmClock.EXTRA_MINUTES, minute);
+                i.putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception ex) { return false; }
+        }
+
+        @JavascriptInterface
+        public boolean openUrl(String url) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception ex) { return false; }
+        }
+
         /* ---------------- v0.6: installed apps ---------------- */
         private String iconB64(android.graphics.drawable.Drawable d) {
             try {

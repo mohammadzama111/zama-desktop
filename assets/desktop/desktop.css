@@ -222,7 +222,7 @@ body.light .wintoolbar .tbtn:hover{background:rgba(20,40,70,.07)}
 .guidecard .t{font-size:12px;font-weight:600;margin-top:7px}
 .guidecard .d{font-size:10.5px;opacity:.72;margin-top:3px;line-height:1.35}
 .guidebig{padding:9px}
-.guidebig .scene{width:100%;height:104px;border-radius:12px;background:linear-gradient(160deg,#0b1424,#0a101c);display:block}
+.guidebig .scene{width:62%;height:132px;margin:0 auto;border-radius:12px;background:linear-gradient(160deg,#0b1424,#0a101c);display:block}
 .guidebig .t{font-size:13.5px;font-weight:700;margin:8px 0 3px}
 .guidebig .d{font-size:12px;opacity:.8;line-height:1.5}
 /* SVG animation helpers (scene ke andar) */
@@ -261,3 +261,13 @@ body.light .wintoolbar .tbtn:hover{background:rgba(20,40,70,.07)}
 .tour .dots{display:flex;gap:5px;justify-content:center;margin-top:9px}
 .tour .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28)}
 .tour .dots i.on{background:#6f9bff;width:16px;border-radius:3px}
+
+/* v0.8: asli harkat wale animations */
+@keyframes gMove{0%,12%{transform:translate(0,0)}50%,72%{transform:translate(78px,0)}92%,100%{transform:translate(0,0)}}
+@keyframes gNameOld{0%,28%{opacity:1}52%,100%{opacity:0}}
+@keyframes gNameNew{0%,28%{opacity:0}52%,100%{opacity:1}}
+@keyframes gDel{0%,10%{opacity:1;transform:scale(1);transform-origin:center}45%,100%{opacity:0;transform:scale(.55)}}
+.g-name-old{animation:gNameOld 6s infinite ease-in-out}
+.g-name-new{animation:gNameNew 6s infinite ease-in-out}
+.g-move{animation:gMove 6s infinite ease-in-out}
+.g-del{animation:gDel 6s infinite ease-in-out}

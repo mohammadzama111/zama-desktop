@@ -16,7 +16,12 @@ public class ZamaFiles extends ContentProvider {
 
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws java.io.FileNotFoundException {
         File f = new File(uri.getPath());
-        return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
+        int modeBits = ParcelFileDescriptor.MODE_READ_ONLY;
+        if (mode != null && (mode.contains("w") || mode.contains("rw"))) {
+            modeBits = ParcelFileDescriptor.MODE_READ_WRITE | ParcelFileDescriptor.MODE_CREATE;
+        }
+        if (f.getParentFile() != null && !f.getParentFile().exists()) f.getParentFile().mkdirs();
+        return ParcelFileDescriptor.open(f, modeBits);
     }
 
     @Override public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {

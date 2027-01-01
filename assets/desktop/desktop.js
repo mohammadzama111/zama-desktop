@@ -66,6 +66,12 @@
     browser: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 2.5 14.6 0 17M12 3.5c-2.5 2.4-2.5 14.6 0 17"/></svg>',
     settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>',
     linux: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 9a3 3 0 0 1 6 0v3c0 2 2 3 2 5a4 4 0 0 1-8 0c0-2 2-3 2-5z"/><path d="M10 9h4M8 20h8"/></svg>',
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="5" width="14" height="14" rx="2.5"/><path d="M16.5 10.5 21 8v8l-4.5-2.5z"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
+    photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-2 4 3"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h3l1.5-2h7L17 8h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.5" r="3.4"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    weather: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.6M9 14v1.6M2.5 9h1.6M14 9h1.6M4.6 4.6l1.1 1.1M12.3 12.3l1.1 1.1M4.6 13.4l1.1-1.1M12.3 5.7l1.1-1.1"/><path d="M8 20h9.5a2.5 2.5 0 0 0 0-5 3.5 3.5 0 0 0-6.7-1"/></svg>',
     guide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5h7a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4z"/><path d="M20 5.5h-7a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h7z"/></svg>',
     help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
@@ -1098,6 +1104,12 @@
     { id: 'media', name: 'Media Player', cat: 'Media', size: '0.2 MB', desc: 'Video/audio file chalao' },
     { id: 'archive', name: 'Archive', cat: 'Tools', size: '0.3 MB', desc: 'ZIP kholo aur banao' },
     { id: 'snap', name: 'Screenshot', cat: 'Tools', size: '0.1 MB', desc: 'Desktop ka screenshot /sdcard me save' },
+    { id: 'photos', name: 'Photos', cat: 'Media', size: 'built-in', builtin: true, desc: 'Phone ki photos - DCIM, Pictures, Download se' },
+    { id: 'video', name: 'Video Player', cat: 'Media', size: 'built-in', builtin: true, desc: 'Phone ki video file chalao' },
+    { id: 'music', name: 'Music Player', cat: 'Media', size: 'built-in', builtin: true, desc: 'Phone ke gaane chalao (mp3, m4a)' },
+    { id: 'camera', name: 'Camera', cat: 'Media', size: 'built-in', builtin: true, desc: 'Phone ka camera kholo, photo /sdcard/DCIM me' },
+    { id: 'clock', name: 'Clock', cat: 'Tools', size: 'built-in', builtin: true, desc: 'Ghadi, timer, stopwatch, alarm' },
+    { id: 'weather', name: 'Weather', cat: 'Internet', size: 'built-in', builtin: true, desc: 'Mausam - net ho to (offline me saaf message)' },
     { id: 'linux', name: 'Linux (Alpine)', cat: 'Dev', size: 'built-in + 3.9 MB download', builtin: true, desc: 'Asli Linux shell - proot, Alpine rootfs (ek baar download)' },
     {"id": "g-godot", "name": "Godot", "cat": "Game", "external": true, "size": "PC tool", "ram": "2 GB (sirf editor)", "phone": "nahi", "desc": "3D/2D engine. 3 GB phone par khulega par kaam nahi karega - editor akela 2 GB RAM maangta hai. Android editor arm64-only hai.", "link": "https://godotengine.org/download"},
     {"id": "g-gdevelop", "name": "GDevelop", "cat": "Game", "external": true, "size": "PC tool", "ram": "4 GB", "phone": "nahi", "desc": "No-code 2D/3D game maker. Desktop editor hai, phone par nahi chalta.", "link": "https://gdevelop.io/download"},
@@ -1467,7 +1479,8 @@
   var DESK = [
     ['files', 'Files', '📁'], ['terminal', 'Terminal', '⌨️'], ['linux', 'Linux', '🐧'], ['store', 'Apps', '🛍️'],
     ['notes', 'Notes', '📝'], ['editor', 'Editor', '📄'], ['browser', 'Browser', '🌐'], ['settings', 'Settings', '⚙️'],
-    ['guide', 'Guide', '❓']
+    ['guide', 'Guide', '❓'], ['photos', 'Photos', '🖼️'], ['video', 'Video', '🎬'],
+    ['music', 'Music', '🎵'], ['camera', 'Camera', '📷'], ['clock', 'Clock', '⏰'], ['weather', 'Weather', '⛅']
   ];
   var iconsBox = document.getElementById('icons');
   DESK.forEach(function (d) {
@@ -1607,6 +1620,12 @@
     if (has('linux', 'alpine', 'debian', 'proot')) return { app: 'linux' };
     if (has('apps', 'store', 'install', 'app kholo')) return { app: 'store' };
     if (has('setting', 'system info', 'info')) return { app: 'settings' };
+    if (has('photo', 'gallery', 'tasveer')) return { app: 'photos' };
+    if (has('video', 'film')) return { app: 'video' };
+    if (has('music', 'gaana', 'song')) return { app: 'music' };
+    if (has('camera', 'photo kheencho')) return { app: 'camera' };
+    if (has('clock', 'timer', 'alarm', 'stopwatch', 'ghadi')) return { app: 'clock' };
+    if (has('weather', 'mausam', 'garmi', 'barish')) return { app: 'weather' };
     if (has('guide', 'tutorial', 'seekho', 'sikhao')) return { app: 'guide' };
     if (has('madad', 'help', 'kya kar sakta')) return { app: 'help' };
     if (has('band karo', 'close karo', 'window band')) return { close: true };
@@ -1629,8 +1648,360 @@
     if (e.key === 'Enter') { var v = cmdInput.value.trim(); if (!v) return; cmdInput.value = ''; runCommand(v); }
   });
 
+  /* ---------------- v0.8: Photos / Video / Music / Camera / Clock / Weather ---------------- */
+  function mediaList(exts, dirs) {
+    var out = [];
+    (dirs || ['/sdcard/DCIM', '/sdcard/Pictures', '/sdcard/Download', '/sdcard/Movies', '/sdcard/Music']).forEach(function (d) {
+      var r = sharedList(d);
+      if (!r || !r.ok) return;
+      (r.entries || []).forEach(function (e) {
+        if (e.dir) return;
+        var n = (e.name || '').toLowerCase();
+        for (var i = 0; i < exts.length; i++) {
+          if (n.slice(-exts[i].length) === exts[i]) { e.path = join(d, e.name); out.push(e); return; }
+        }
+      });
+    });
+    return out;
+  }
+  function furl(p) { return 'file://' + p; }
+  function emptyNote(wrap, txt) {
+    wrap.innerHTML = '<div style="opacity:.78;font-size:12px;line-height:1.5;padding:6px">' + esc(txt) + '</div>';
+  }
+
+  APPS.photos = {
+    title: 'Photos',
+    open: function () {
+      var rec = makeWindow({
+        title: 'Photos', w: 430, h: 430, max: true,
+        menu: [
+          { label: 'File', items: [{ l: 'Refresh', fn: function () { render(); } }, { l: 'Band karo', fn: function () { closeWin(rec); } }] },
+          { label: 'View', items: [{ l: 'Chhote', fn: function () { cell = 96; render(); } }, { l: 'Bade', fn: function () { cell = 150; render(); } }] },
+          { label: 'Help', items: [{ l: 'Iska guide', fn: function () { openApp('guide', 'files'); } }, { l: 'Madad', fn: function () { openApp('help'); } }] }
+        ],
+        toolbar: [
+          { icon: 'photo', label: 'Refresh', fn: function () { render(); } },
+          { icon: 'folder', label: 'Files', fn: function () { openApp('files'); } },
+          { icon: 'camera', label: 'Camera', fn: function () { openApp('camera'); } }
+        ],
+        status: 'Photos'
+      });
+      var cell = 96;
+      var wrap = el('div');
+      wrap.style.cssText = 'padding:8px;display:grid;gap:7px';
+      rec.body.appendChild(wrap);
+      function render() {
+        var items = mediaList(['.jpg', '.jpeg', '.png', '.webp', '.heic', '.gif']);
+        wrap.style.gridTemplateColumns = 'repeat(auto-fill,minmax(' + cell + 'px,1fr))';
+        wrap.innerHTML = '';
+        if (!items.length) {
+          wrap.style.display = 'block';
+          emptyNote(wrap, 'Koi photo nahi mili. DCIM / Pictures / Download khaali hain, ya storage permission nahi mili. Files window kholo aur "Permission do" dabao.');
+          rec.setStatus('0 photos');
+          return;
+        }
+        wrap.style.display = 'grid';
+        items.slice(0, 150).forEach(function (it) {
+          var c = el('div');
+          c.style.cssText = 'position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.07);cursor:pointer';
+          var img = document.createElement('img');
+          img.src = furl(it.path);
+          img.style.cssText = 'width:100%;height:100%;object-fit:cover';
+          img.onerror = function () {
+            this.remove();
+            c.innerHTML = '<div style="display:grid;place-items:center;height:100%;opacity:.45;padding:6px;font-size:9px;text-align:center">' + esc(it.name) + '</div>';
+          };
+          c.appendChild(img);
+          c.onclick = function () {
+            var r = (B && B.openFile) ? String(B.openFile(it.path)) : 'browser';
+            if (r !== 'ok' && r !== 'browser') toast(r);
+          };
+          wrap.appendChild(c);
+        });
+        rec.setStatus(items.length + ' photos - tap karo to phone ki gallery me khulegi');
+      }
+      rec.app = { arg: function () { render(); }, onKey: function () { return false; } };
+      render();
+      return rec;
+    }
+  };
+
+  APPS.video = {
+    title: 'Video',
+    open: function () {
+      var rec = makeWindow({
+        title: 'Video', w: 430, h: 430, max: true,
+        menu: [
+          { label: 'File', items: [{ l: 'Refresh', fn: function () { render(); } }, { l: 'Band karo', fn: function () { closeWin(rec); } }] },
+          { label: 'View', items: [{ l: 'Poori screen', fn: function () { snapWindow(rec, 'max'); } }] },
+          { label: 'Help', items: [{ l: 'Madad', fn: function () { openApp('help'); } }] }
+        ],
+        toolbar: [
+          { icon: 'video', label: 'Refresh', fn: function () { render(); } },
+          { icon: 'folder', label: 'Files', fn: function () { openApp('files'); } }
+        ],
+        status: 'Video'
+      });
+      var wrap = el('div');
+      wrap.style.cssText = 'padding:8px;display:flex;flex-direction:column;gap:8px';
+      rec.body.appendChild(wrap);
+      function play(it) {
+        var v = wrap.querySelector('video');
+        if (!v) {
+          v = document.createElement('video');
+          v.controls = true; v.style.cssText = 'width:100%;border-radius:10px;background:#000;max-height:190px';
+          wrap.insertBefore(v, wrap.firstChild);
+        }
+        v.src = furl(it.path);
+        var p = v.play();
+        if (p && p.catch) p.catch(function () { toast('In-app play nahi chala - "Phone player" dabao'); });
+        rec.setStatus('Chal raha: ' + it.name);
+        var ob = wrap.querySelector('#vOpen');
+        if (ob) ob.onclick = function () { var r = (B && B.openFile) ? String(B.openFile(it.path)) : 'browser'; if (r !== 'ok' && r !== 'browser') toast(r); };
+      }
+      function render() {
+        var items = mediaList(['.mp4', '.mkv', '.webm', '.avi', '.3gp', '.mov']);
+        wrap.innerHTML = '<button id="vOpen" class="tbtn" style="align-self:flex-start;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;font-size:11.5px">Phone ke player me kholo</button>';
+        if (!items.length) {
+          var d = el('div');
+          emptyNote(d, 'Koi video nahi mili (Movies / Download / DCIM). Files window se video file kholo to bhi yahin chalti hai.');
+          wrap.appendChild(d);
+          rec.setStatus('0 videos');
+          return;
+        }
+        items.slice(0, 60).forEach(function (it) {
+          var row = el('div', 'frow');
+          row.innerHTML = '<div class="ic">' + ico('video') + '</div><div class="nm">' + esc(it.name) + '</div><div class="mt">' + fmtSize(it.size || 0) + '</div>';
+          row.onclick = function () { play(it); };
+          wrap.appendChild(row);
+        });
+        rec.setStatus(items.length + ' videos - tap karke chalao');
+      }
+      rec.app = { arg: function () { render(); }, onKey: function () { return false; } };
+      render();
+      return rec;
+    }
+  };
+
+  APPS.music = {
+    title: 'Music',
+    open: function () {
+      var rec = makeWindow({
+        title: 'Music', w: 400, h: 420,
+        menu: [
+          { label: 'File', items: [{ l: 'Refresh', fn: function () { render(); } }, { l: 'Band karo', fn: function () { closeWin(rec); } }] },
+          { label: 'Help', items: [{ l: 'Madad', fn: function () { openApp('help'); } }] }
+        ],
+        toolbar: [{ icon: 'music', label: 'Refresh', fn: function () { render(); } }, { icon: 'folder', label: 'Files', fn: function () { openApp('files'); } }],
+        status: 'Music'
+      });
+      var wrap = el('div');
+      wrap.style.cssText = 'padding:8px;display:flex;flex-direction:column;gap:8px';
+      rec.body.appendChild(wrap);
+      function render() {
+        var items = mediaList(['.mp3', '.m4a', '.ogg', '.wav', '.opus'], ['/sdcard/Music', '/sdcard/Download', '/sdcard/DCIM', '/sdcard/Pictures']);
+        wrap.innerHTML = '';
+        var au = document.createElement('audio');
+        au.controls = true; au.style.cssText = 'width:100%';
+        wrap.appendChild(au);
+        if (!items.length) {
+          var d = el('div');
+          emptyNote(d, 'Koi gaana nahi mila (Music / Download me mp3 rakho). Phone ke music app se bhi chala sakte ho.');
+          wrap.appendChild(d);
+          rec.setStatus('0 gaane');
+          return;
+        }
+        items.slice(0, 80).forEach(function (it) {
+          var row = el('div', 'frow');
+          row.innerHTML = '<div class="ic">' + ico('music') + '</div><div class="nm">' + esc(it.name) + '</div><div class="mt">' + fmtSize(it.size || 0) + '</div>';
+          row.onclick = function () {
+            au.src = furl(it.path);
+            var p = au.play();
+            if (p && p.catch) p.catch(function () { toast('In-app play nahi chala'); });
+            rec.setStatus('Chal raha: ' + it.name);
+          };
+          wrap.appendChild(row);
+        });
+        rec.setStatus(items.length + ' gaane - tap karke chalao');
+      }
+      rec.app = { arg: function () { render(); }, onKey: function () { return false; } };
+      render();
+      return rec;
+    }
+  };
+
+  APPS.camera = {
+    title: 'Camera',
+    open: function () {
+      var rec = makeWindow({
+        title: 'Camera', w: 360, h: 360,
+        menu: [
+          { label: 'File', items: [{ l: 'Photo kheencho', fn: function () { shoot(); } }, { l: 'Band karo', fn: function () { closeWin(rec); } }] },
+          { label: 'Help', items: [{ l: 'Madad', fn: function () { openApp('help'); } }] }
+        ],
+        toolbar: [{ icon: 'camera', label: 'Photo kheencho', fn: function () { shoot(); } }, { icon: 'photo', label: 'Photos', fn: function () { openApp('photos'); } }],
+        status: 'Camera'
+      });
+      var wrap = el('div');
+      wrap.style.cssText = 'padding:12px;display:flex;flex-direction:column;gap:10px';
+      wrap.innerHTML = '<div style="opacity:.8;font-size:12px;line-height:1.5">Photo phone ke camera app se khinchti hai aur <b>/sdcard/DCIM/ZamaDesktop</b> me save hoti hai. Camera app khulne par shutter dabana hoga.</div>' +
+        '<button id="shootBtn" style="padding:13px;border-radius:11px;border:0;background:linear-gradient(135deg,#4f7cff,#6d5cf6);color:#fff;font-weight:700;font-size:13px">Photo kheencho</button>' +
+        '<div id="camOut" style="font-size:11.5px;opacity:.75;word-break:break-all">Abhi koi photo nahi</div>';
+      rec.body.appendChild(wrap);
+      function shoot() {
+        if (!(B && B.takePhoto)) { toast('Camera sirf app me chalta hai'); return; }
+        var p = String(B.takePhoto() || '');
+        var out = wrap.querySelector('#camOut');
+        if (p.indexOf('error') === 0) { out.textContent = 'Camera nahi khula: ' + p; toast('Camera nahi khula'); return; }
+        out.innerHTML = 'Save hoga: ' + esc(p) + '<br><br><button id="openShot" style="padding:8px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit">Photo kholo</button>';
+        var ob = out.querySelector('#openShot');
+        if (ob) ob.onclick = function () { var r = String(B.openFile(p) || ''); if (r !== 'ok') toast(r); };
+        rec.setStatus('Camera khula - shutter dabao');
+      }
+      wrap.querySelector('#shootBtn').onclick = shoot;
+      rec.app = { onKey: function () { return false; } };
+      return rec;
+    }
+  };
+
+  APPS.clock = {
+    title: 'Clock',
+    open: function () {
+      var rec = makeWindow({
+        title: 'Clock', w: 380, h: 400,
+        menu: [
+          { label: 'File', items: [{ l: 'Band karo', fn: function () { closeWin(rec); } }] },
+          { label: 'View', items: [{ l: 'Timer 5 min', fn: function () { startTimer(300); } }, { l: 'Stopwatch reset', fn: function () { swMs = 0; swRun = false; paint(); } }] },
+          { label: 'Help', items: [{ l: 'Madad', fn: function () { openApp('help'); } }] }
+        ],
+        toolbar: [{ icon: 'clock', label: 'Alarm', fn: function () { setAlarm(); } }],
+        status: 'Clock'
+      });
+      var wrap = el('div');
+      wrap.style.cssText = 'padding:12px;display:flex;flex-direction:column;gap:11px;font-size:12.5px';
+      wrap.innerHTML =
+        '<div id="bigClock" style="font-size:32px;font-weight:800;letter-spacing:1px">--:--:--</div>' +
+        '<div style="display:flex;gap:8px;align-items:center">' +
+        '<input id="tmMin" type="number" min="1" max="180" value="5" style="width:70px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px;color:inherit">' +
+        '<button id="tmStart" style="padding:8px 12px;border-radius:8px;border:0;background:#4f7cff;color:#fff;font-weight:700">Timer chalao</button>' +
+        '<button id="tmStop" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit">Roko</button>' +
+        '<span id="tmShow" style="margin-left:auto;font-variant-numeric:tabular-nums;opacity:.85">00:00</span></div>' +
+        '<div style="display:flex;gap:8px;align-items:center">' +
+        '<button id="swBtn" style="padding:8px 12px;border-radius:8px;border:0;background:#22c55e;color:#08210f;font-weight:700">Stopwatch</button>' +
+        '<button id="swRst" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit">Reset</button>' +
+        '<span id="swShow" style="margin-left:auto;font-variant-numeric:tabular-nums;opacity:.85">0.0 s</span></div>' +
+        '<div style="display:flex;gap:8px;align-items:center">' +
+        '<input id="alH" type="number" min="0" max="23" value="7" style="width:60px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px;color:inherit">' +
+        '<span>:</span>' +
+        '<input id="alM" type="number" min="0" max="59" value="30" style="width:60px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px;color:inherit">' +
+        '<button id="alBtn" style="padding:8px 12px;border-radius:8px;border:0;background:#f59e0b;color:#2b1700;font-weight:700">Alarm lagao</button></div>';
+      rec.body.appendChild(wrap);
+      var timerLeft = 0, timerOn = false, swMs = 0, swRun = false, swLast = 0;
+      function beep() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          var ac = new AC(); var o = ac.createOscillator(); var g = ac.createGain();
+          o.frequency.value = 880; o.connect(g); g.connect(ac.destination); g.gain.value = 0.08;
+          o.start(); setTimeout(function () { o.stop(); ac.close(); }, 700);
+        } catch (e) { }
+      }
+      function startTimer(sec) { timerLeft = sec || Math.max(60, (Number(wrap.querySelector('#tmMin').value) || 5) * 60); timerOn = true; rec.setStatus('Timer chal raha hai'); }
+      function paint() {
+        var d = new Date();
+        wrap.querySelector('#bigClock').textContent = d.toLocaleTimeString();
+        var m = Math.floor(timerLeft / 60), s2 = timerLeft % 60;
+        wrap.querySelector('#tmShow').textContent = (m < 10 ? '0' : '') + m + ':' + (s2 < 10 ? '0' : '') + s2;
+        wrap.querySelector('#swShow').textContent = (swMs / 1000).toFixed(1) + ' s';
+      }
+      wrap.querySelector('#tmStart').onclick = function () { startTimer(); };
+      wrap.querySelector('#tmStop').onclick = function () { timerOn = false; };
+      wrap.querySelector('#swBtn').onclick = function () { swRun = !swRun; swLast = Date.now(); this.textContent = swRun ? 'Roko' : 'Stopwatch'; };
+      wrap.querySelector('#swRst').onclick = function () { swMs = 0; swRun = false; wrap.querySelector('#swBtn').textContent = 'Stopwatch'; paint(); };
+      function setAlarm() {
+        var h = Number(wrap.querySelector('#alH').value), mi = Number(wrap.querySelector('#alM').value);
+        if (!(B && B.setAlarm)) { toast('Alarm sirf app me - phone ka alarm app khulega'); return; }
+        toast(B.setAlarm(h, mi) ? ('Alarm ' + h + ':' + (mi < 10 ? '0' : '') + mi + ' set') : 'Alarm app nahi mila');
+      }
+      wrap.querySelector('#alBtn').onclick = setAlarm;
+      var iv = setInterval(function () {
+        if (timerOn && timerLeft > 0) { timerLeft--; if (timerLeft === 0) { timerOn = false; beep(); toast('Timer poora hua'); } }
+        if (swRun) { var n = Date.now(); swMs += n - swLast; swLast = n; }
+        paint();
+      }, 1000);
+      rec.app = { onClose: function () { clearInterval(iv); }, onKey: function () { return false; } };
+      rec.setStatus('Ghadi - timer, stopwatch, alarm');
+      paint();
+      return rec;
+    }
+  };
+
+  APPS.weather = {
+    title: 'Weather',
+    open: function (city) {
+      var rec = makeWindow({
+        title: 'Weather', w: 380, h: 400,
+        menu: [
+          { label: 'File', items: [{ l: 'Refresh', fn: function () { load(input.value || 'Akbarpur'); } }, { l: 'Band karo', fn: function () { closeWin(rec); } }] },
+          { label: 'Help', items: [{ l: 'Madad', fn: function () { openApp('help'); } }] }
+        ],
+        toolbar: [{ icon: 'weather', label: 'Refresh', fn: function () { load(input.value || 'Akbarpur'); } }],
+        status: 'Weather - net chahiye'
+      });
+      var wrap = el('div');
+      wrap.style.cssText = 'padding:12px;display:flex;flex-direction:column;gap:10px;font-size:12.5px';
+      wrap.innerHTML = '<div style="display:flex;gap:8px"><input id="wCity" placeholder="Sheher ka naam (Akbarpur)" style="flex:1;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:9px;color:inherit" value="' + esc(city || 'Akbarpur') + '">' +
+        '<button id="wGo" style="padding:9px 13px;border-radius:9px;border:0;background:#4f7cff;color:#fff;font-weight:700">Dekho</button></div>' +
+        '<div id="wOut" style="opacity:.8">Sheher likho aur "Dekho" dabao. Net chahiye (open-meteo.com).</div>';
+      rec.body.appendChild(wrap);
+      var input = wrap.querySelector('#wCity'), out = wrap.querySelector('#wOut');
+      var CODES = { 0: 'Saaf aasman', 1: 'Lagbhag saaf', 2: 'Thodi badal', 3: 'Badal', 45: 'Kohra', 48: 'Kohra', 51: 'Halki boond', 53: 'Boond', 55: 'Tez boond', 61: 'Halki barish', 63: 'Barish', 65: 'Tez barish', 71: 'Halki barf', 73: 'Barf', 75: 'Tez barf', 80: 'Barish ke chhinte', 81: 'Barish', 82: 'Tez barish', 95: 'Toofan', 96: 'Ole ke saath toofan', 99: 'Bada toofan' };
+      function load(name) {
+        out.textContent = 'Dekh raha hoon...';
+        rec.setStatus('Weather load ho raha hai');
+        var done = false;
+        var guard = setTimeout(function () {
+          if (done) return;
+          done = true;
+          out.innerHTML = 'Jawab nahi aaya (net nahi ya block). WiFi/data on karke "Dekho" dobara dabao.';
+          rec.setStatus('Net nahi - jawab nahi aaya');
+        }, 9000);
+        fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(name))
+          .then(function (r) { return r.json(); })
+          .then(function (g) {
+            if (!g.results || !g.results.length) { out.textContent = 'Ye sheher nahi mila: ' + name; rec.setStatus('Sheher nahi mila'); return; }
+            var c = g.results[0];
+            return fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c.latitude + '&longitude=' + c.longitude +
+              '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto')
+              .then(function (r) { return r.json(); })
+              .then(function (w) {
+                var cur = w.current || {}, dd = w.daily || {};
+                var cond = CODES[cur.weather_code] || ('code ' + cur.weather_code);
+                out.innerHTML = '<div style="font-size:30px;font-weight:800">' + Math.round(cur.temperature_2m) + '&deg;C</div>' +
+                  '<div style="margin-top:2px">' + esc(c.name) + (c.admin1 ? ', ' + esc(c.admin1) : '') + ' - ' + esc(cond) + '</div>' +
+                  '<div style="margin-top:8px;opacity:.85">Hawa ' + Math.round(cur.wind_speed_10m) + ' km/h - nami ' + Math.round(cur.relative_humidity_2m) + '%</div>' +
+                  ((dd.time || []).length ? '<div style="margin-top:10px;opacity:.85">' + dd.time.map(function (t, i) {
+                    return esc(t.slice(5)) + ': ' + Math.round(dd.temperature_2m_min[i]) + '&deg; / ' + Math.round(dd.temperature_2m_max[i]) + '&deg;';
+                  }).join('<br>') + '</div>' : '');
+                done = true; clearTimeout(guard);
+                rec.setStatus(c.name + ' - ' + Math.round(cur.temperature_2m) + 'C, ' + cond);
+              });
+          })
+          .catch(function () {
+            done = true; clearTimeout(guard);
+            out.innerHTML = 'Net nahi hai ya request block hui. WiFi/mobile data on karke "Dekho" dobara dabao.<br><br><span style="opacity:.7">(bina net mausam nahi aa sakta)</span>';
+            rec.setStatus('Net nahi - weather nahi aaya');
+          });
+      }
+      wrap.querySelector('#wGo').onclick = function () { load(input.value.trim() || 'Akbarpur'); };
+      rec.app = { arg: function (c) { if (c) { input.value = c; load(c); } }, onKey: function () { return false; } };
+      load(city || 'Akbarpur');
+      return rec;
+    }
+  };
+
   /* ---------------- Guide: animated tutorials (v0.7) ---------------- */
-  var GUIDE_MAP = { files: 'files', editor: 'editor', terminal: 'terminal', linux: 'linux', log: 'log', store: 'apps', settings: 'settings', help: 'drag' };
+  var GUIDE_MAP = { files: 'files', editor: 'editor', terminal: 'terminal', linux: 'linux', log: 'log', store: 'apps',
+    settings: 'settings', help: 'drag', photos: 'files', video: 'files', music: 'files', camera: 'files', clock: 'drag', weather: 'drag' };
 
   function sc(inner) { return '<svg viewBox="0 0 200 110" class="scene" preserveAspectRatio="xMidYMid meet">' + inner + '</svg>'; }
   var TOURS = [
@@ -1667,16 +2038,18 @@
         '<rect x="70" y="16" width="112" height="14" rx="7" class="sc-bar g-anim" style="animation-name:gWinPop"/>' +
         '<circle cx="171" cy="23" r="5" fill="#ff8f8f" class="g-anim" style="animation-name:gWinPop"/>' +
         '<circle cx="34" cy="52" r="8" fill="#dbe7ff" opacity=".85" class="g-anim" style="animation-name:gTap"/>') },
-    { id: 'files', t: 'Files: copy, rename, delete', d: 'Files me file par lamba dabao: Copy, Cut, Paste, Naam badlo (F2), Delete. Phone tab me asli /sdcard dikhta hai.',
-      svg: sc('<rect x="14" y="14" width="172" height="84" rx="8" class="sc-win"/>' +
-        '<rect x="14" y="14" width="172" height="16" rx="8" class="sc-bar"/>' +
-        '<rect x="24" y="38" width="152" height="14" rx="4" class="sc-win g-anim" style="animation-name:gRowHi"/>' +
-        '<rect x="24" y="58" width="152" height="14" rx="4" class="sc-win"/>' +
-        '<rect x="24" y="78" width="152" height="14" rx="4" class="sc-win"/>' +
-        '<rect x="30" y="43" width="60" height="5" rx="2.5" class="sc-fg"/><rect x="30" y="63" width="72" height="5" rx="2.5" class="sc-mut"/>' +
-        '<rect x="30" y="83" width="48" height="5" rx="2.5" class="sc-mut"/>' +
-        '<g class="g-anim" style="animation-name:gFade"><rect x="120" y="38" width="10" height="10" rx="2" class="sc-fill"/>' +
-        '<rect x="138" y="38" width="10" height="10" rx="2" fill="#ff8f8f"/></g>') },
+    { id: 'files', t: 'Files: copy, rename, delete', d: 'File par lamba dabao: Copy (file doosre folder me chali jati hai), Naam badlo (F2 - naam wahin badal jata hai), Delete (file gayab). Phone tab me asli /sdcard dikhta hai.',
+      svg: sc('<rect x="10" y="18" width="46" height="34" rx="5" fill="none" stroke="#3b5070"/><rect x="10" y="18" width="46" height="9" rx="4" class="sc-bar"/>' +
+        '<rect x="144" y="18" width="46" height="34" rx="5" fill="none" stroke="#3b5070"/><rect x="144" y="18" width="46" height="9" rx="4" class="sc-bar"/>' +
+        '<rect x="16" y="34" width="20" height="12" rx="2.5" class="sc-win"/>' +
+        '<rect x="16" y="34" width="20" height="12" rx="2.5" class="sc-fill g-move"/>' +
+        '<text x="10" y="64" font-size="7" fill="#8fa6c4">Download</text><text x="146" y="64" font-size="7" fill="#8fa6c4">Documents</text>' +
+        '<rect x="26" y="76" width="34" height="14" rx="3" class="sc-win"/>' +
+        '<text x="30" y="86" font-size="7" fill="#cfe0ff" class="g-name-old">photo.jpg</text>' +
+        '<text x="30" y="86" font-size="7" fill="#9fe6b0" class="g-name-new">trip-2027.jpg</text>' +
+        '<rect x="120" y="76" width="34" height="14" rx="3" class="sc-win"/>' +
+        '<text x="124" y="86" font-size="7" fill="#cfe0ff" class="g-del">purani.txt</text>' +
+        '<circle cx="152" cy="83" r="9" fill="#dbe7ff" opacity=".8" class="g-anim" style="animation-name:gTap"/>') },
     { id: 'linux', t: 'Linux install karna', d: 'Linux window kholo, "Install" dabao - Alpine (3.9 MB) download hoga, phir asli shell chalega: ls, cd, apk add nano.',
       svg: sc('<rect x="14" y="16" width="172" height="80" rx="8" class="sc-win"/>' +
         '<rect x="14" y="16" width="172" height="16" rx="8" class="sc-bar"/>' +
@@ -1739,7 +2112,7 @@
         wrap.innerHTML = '<button class="tbtn" id="gBack" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;font-size:11.5px">‹ Sab tutorials</button>' +
           t.svg + '<div class="t">' + esc(t.t) + '</div><div class="d">' + esc(t.d) + '</div>';
         wrap.querySelector('#gBack').onclick = list;
-        rec.setStatus(t.t);
+        rec.setStatus('Guide - ' + TOURS.length + ' tutorials');
       }
       rec.app = { arg: function (id) { if (id) big(id); else list(); } };
       if (focusId) big(focusId); else list();
