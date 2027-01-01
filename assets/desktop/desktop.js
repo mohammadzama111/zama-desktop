@@ -2110,7 +2110,7 @@
         if (!t) { list(); return; }
         wrap.className = 'guidebig';
         wrap.innerHTML = '<button class="tbtn" id="gBack" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;font-size:11.5px">‹ Sab tutorials</button>' +
-          t.svg + '<div class="t">' + esc(t.t) + '</div><div class="d">' + esc(t.d) + '</div>';
+          '<div class="t">' + esc(t.t) + '</div><div class="d">' + esc(t.d) + '</div>' + t.svg;
         wrap.querySelector('#gBack').onclick = list;
         rec.setStatus('Guide - ' + TOURS.length + ' tutorials');
       }
