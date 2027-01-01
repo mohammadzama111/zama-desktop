@@ -239,11 +239,58 @@
     title: 'Files',
     open: function (startPath) {
       var rec = makeWindow({ title: 'Files', w: 330, h: 420 });
+      var mode = 'android';
       var path = startPath || FS.home();
+      var lpath = '/';
       var root = el('div', 'files');
       rec.body.appendChild(root);
+
+      function header() {
+        return '<div class="crumb" style="gap:8px">' +
+          '<span data-m="android" style="padding:4px 9px;border-radius:999px;border:1px solid ' + (mode === 'android' ? 'rgba(79,124,255,.7);background:rgba(79,124,255,.2)' : 'rgba(255,255,255,.12)') + '">Phone</span>' +
+          '<span data-m="linux" style="padding:4px 9px;border-radius:999px;border:1px solid ' + (mode === 'linux' ? 'rgba(79,124,255,.7);background:rgba(79,124,255,.2)' : 'rgba(255,255,255,.12)') + '">Linux</span>' +
+          '<span style="opacity:.7">' + esc(mode === 'android' ? path : 'rootfs' + lpath) + '</span></div>';
+      }
+
+      function renderLinux() {
+        var items = [];
+        if (B && B.linuxList) {
+          var raw = B.linuxList(lpath === '/' ? '' : lpath.replace(/^\//, ''));
+          items = String(raw || '').split('\n').filter(Boolean).map(function (n) {
+            var dir = n.slice(-1) === '/';
+            return { name: dir ? n.slice(0, -1) : n, dir: dir, size: 0 };
+          });
+        }
+        root.innerHTML = header();
+        if (!items.length) {
+          var e = el('div', 'frow', (B && B.linuxInstalled && B.linuxInstalled()) ? 'Khaali folder' : 'Linux install nahi hai - Linux window se Install karo');
+          root.appendChild(e);
+        }
+        items.sort(function (a, b) { return (b.dir - a.dir) || a.name.localeCompare(b.name); }).forEach(function (it) {
+          var row = el('div', 'frow');
+          row.innerHTML = '<div class="ic">' + ico(it.dir ? 'folder' : 'file') + '</div><div class="nm">' + esc(it.name) + '</div>';
+          row.onclick = function () {
+            var full = (lpath === '/' ? '' : lpath) + '/' + it.name;
+            if (it.dir) { lpath = full; renderLinux(); }
+            else {
+              var txt = (B && B.linuxRead) ? B.linuxRead(full.replace(/^\//, '')) : '';
+              openApp('editor', { linuxPath: full.replace(/^\//, ''), text: txt });
+            }
+          };
+          root.appendChild(row);
+        });
+        if (lpath !== '/') {
+          var up = el('div', 'frow');
+          up.innerHTML = '<div class="ic">' + ico('folder') + '</div><div class="nm">.. (up)</div>';
+          up.onclick = function () { var p2 = lpath.split('/'); p2.pop(); lpath = p2.join('/') || '/'; renderLinux(); };
+          root.insertBefore(up, root.children[1] || null);
+        }
+        bindMode();
+      }
+
       function render() {
-        root.innerHTML = '<div class="crumb">' + esc(path) + '</div>';
+        if (mode === 'linux') { renderLinux(); return; }
+        root.innerHTML = header();
         var items = FS.list(path).sort(function (a, b) { return (b.dir - a.dir) || a.name.localeCompare(b.name); });
         if (!items.length) root.appendChild(el('div', 'frow', 'Khaali folder'));
         items.forEach(function (it) {
@@ -263,8 +310,16 @@
           row.addEventListener('pointermove', function () { clearTimeout(lp); });
           root.appendChild(row);
         });
+        bindMode();
       }
-      rec.app = { onFocus: function () { }, arg: function (p) { if (p) { path = p; render(); } } };
+
+      function bindMode() {
+        root.querySelectorAll('[data-m]').forEach(function (n) {
+          n.onclick = function () { mode = n.getAttribute('data-m'); render(); };
+        });
+      }
+
+      rec.app = { onFocus: function () { }, arg: function (p) { if (p) { path = p; mode = 'android'; render(); } } };
       render();
       return rec;
     }
@@ -321,9 +376,12 @@
       var bar = el('div');
       bar.style.cssText = 'display:flex;gap:8px';
       var save = el('button', 'btn', 'Save'); save.style.cssText = 'flex:1;padding:10px;border-radius:10px;border:0;background:#4f7cff;color:#fff;font-weight:700';
-      var path = file || (FS.home() + '/note-' + Date.now() + '.txt');
-      if (file) { try { ta.value = FS.read(file); } catch (e) { ta.value = ''; } }
+      var linuxPath = (file && typeof file === 'object') ? file.linuxPath : null;
+      var path = (file && typeof file === 'object') ? null : (file || (FS.home() + '/note-' + Date.now() + '.txt'));
+      if (linuxPath) { head.textContent = 'Linux: ' + linuxPath + ' (read-only)'; ta.value = file.text || ''; ta.readOnly = true; }
+      else if (file) { try { ta.value = FS.read(file); } catch (e) { ta.value = ''; } }
       save.onclick = function () {
+        if (linuxPath) { toast('Linux files read-only hain - terminal me likho'); return; }
         var ok = FS.write(path, ta.value);
         toast(ok ? 'Save ho gaya: ' + path : 'Save nahi hua');
       };
@@ -410,6 +468,8 @@
       wrap.innerHTML = '<div class="crumb">System</div>' +
         [['Model', info.model], ['Android', info.android], ['RAM', info.ram], ['ABI', info.abi], ['Home', FS.home()]]
           .map(function (r) { return '<div class="frow"><div class="nm">' + esc(r[0]) + '</div><div class="mt">' + esc(r[1] || '-') + '</div></div>'; }).join('') +
+        '<div class="crumb" style="margin-top:12px">Naya is version me (0.4)</div>' +
+        '<div class="frow"><div class="nm" style="white-space:normal">Linux window (Alpine + proot), Log window (copy/save), Files me Linux folder, Game tools category.</div></div>' +
         '<div class="crumb" style="margin-top:12px">Linux layer</div>' +
         '<div class="frow"><div class="nm">Debian (proot)</div><div class="mt">jald aa raha hai</div></div>' +
         '<div class="frow"><div class="nm">Windows apps (chhote) - experiment</div><div class="mt">Wine, sirf chhote 32-bit programs. Bade apps nahi chalenge. Abhi nahi aaya.</div></div>';

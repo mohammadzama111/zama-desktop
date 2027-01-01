@@ -312,6 +312,9 @@ public class MainActivity extends Activity {
         public String linuxList(String sub) { return linux.listRootfs(sub); }
 
         @JavascriptInterface
+        public String linuxRead(String sub) { return linux.readRootfs(sub); }
+
+        @JavascriptInterface
         public boolean openBrowser(String u) {
             try {
                 Intent i = new Intent(MainActivity.this, BrowserActivity.class);

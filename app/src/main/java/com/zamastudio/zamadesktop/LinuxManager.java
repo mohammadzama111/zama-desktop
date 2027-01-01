@@ -122,6 +122,27 @@ public class LinuxManager {
                     if (!rf.exists()) rf.mkdirs();
                     int files = extractTarGz(tb, rf);
                     log("extract end: " + files + " files in " + (System.currentTimeMillis() - te) + " ms");
+                    // symlink na bane to busybox se sh bana do (Alpine me /bin/sh -> busybox hota hai)
+                    File sh = new File(rf, "bin/sh");
+                    if (!sh.exists()) {
+                        File bb = new File(rf, "bin/busybox");
+                        if (bb.exists()) {
+                            copy(bb, sh);
+                            sh.setExecutable(true);
+                            log("bin/sh symlink nahi bana - busybox se copy kar diya (fallback)");
+                        } else log("bin/busybox bhi nahi mila - rootfs adhoora");
+                    }
+                    // apk add ke liye DNS
+                    try {
+                        File etc = new File(rf, "etc"); if (!etc.exists()) etc.mkdirs();
+                        File rc = new File(etc, "resolv.conf");
+                        if (!rc.exists() || rc.length() < 5) {
+                            FileOutputStream fo = new FileOutputStream(rc);
+                            fo.write("nameserver 1.1.1.1\nnameserver 8.8.8.8\n".getBytes("UTF-8"));
+                            fo.close();
+                            log("resolv.conf likha (apk add ke liye)");
+                        }
+                    } catch (Exception e) { log("resolv.conf error: " + e.getMessage()); }
                     if (!new File(rf, "bin/sh").exists()) { fail("Extract ke baad bin/sh nahi mila (" + files + " files). Rootfs kharab - Reset karke dobara try karo."); return; }
                     progress(100, "Ho gaya: " + files + " files");
                     js("window.__linuxInstalled && window.__linuxInstalled(" + files + ")");
@@ -133,6 +154,15 @@ public class LinuxManager {
                 }
             }
         }).start();
+    }
+
+    private void copy(File src, File dst) throws IOException {
+        FileInputStream in = new FileInputStream(src);
+        FileOutputStream out = new FileOutputStream(dst);
+        byte[] b = new byte[16384];
+        int n;
+        while ((n = in.read(b)) > 0) out.write(b, 0, n);
+        in.close(); out.close();
     }
 
     private int extractTarGz(File tar, File dest) throws IOException {
@@ -285,6 +315,19 @@ public class LinuxManager {
         File[] kids = f.listFiles();
         if (kids != null) for (File k : kids) deleteTree(k);
         f.delete();
+    }
+
+    public String readRootfs(String sub) {
+        try {
+            File f = new File(rootfs(), sub == null ? "" : sub);
+            if (!f.exists() || f.isDirectory()) return "";
+            if (f.length() > 1024 * 1024) return "[bada file: " + f.length() + " bytes - terminal me cat karo]";
+            FileInputStream in = new FileInputStream(f);
+            byte[] b = new byte[(int) f.length()];
+            int n = in.read(b);
+            in.close();
+            return n > 0 ? new String(b, 0, n, "UTF-8") : "";
+        } catch (Exception e) { return "[read error: " + e.getMessage() + "]"; }
     }
 
     public String listRootfs(String sub) {
