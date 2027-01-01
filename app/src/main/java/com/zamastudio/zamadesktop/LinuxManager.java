@@ -240,6 +240,57 @@ public class LinuxManager {
         return any ? v : 0;
     }
 
+    private int goodVariant = -1;
+
+    /** proot ke alag-alag flag combos - jo pehla chale wahi use karo */
+    private java.util.List<String[]> variants() {
+        String proot = prootPath();
+        String rf = rootfs().getAbsolutePath();
+        java.util.List<String[]> list = new java.util.ArrayList<>();
+        list.add(new String[]{ proot, "-0", "-r", rf, "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/sdcard", "-w", "/root" });
+        list.add(new String[]{ proot, "--link2symlink", "-0", "-r", rf, "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/sdcard", "-w", "/root" });
+        list.add(new String[]{ proot, "-0", "-r", rf, "-b", "/dev", "-b", "/proc", "-w", "/root" });
+        list.add(new String[]{ proot, "--link2symlink", "-r", rf, "-b", "/dev", "-b", "/proc", "-w", "/" });
+        list.add(new String[]{ proot, "-r", rf, "-b", "/dev", "-b", "/proc", "-w", "/" });
+        return list;
+    }
+
+    /** chhota test: proot chal raha hai ya nahi - exit code + pehli stderr line log karta hai */
+    public synchronized int probe() {
+        if (goodVariant >= 0) return goodVariant;
+        java.util.List<String[]> vs = variants();
+        for (int i = 0; i < vs.size(); i++) {
+            String[] base = vs.get(i);
+            String[] cmd = new String[base.length + 2];
+            System.arraycopy(base, 0, cmd, 0, base.length);
+            cmd[base.length] = "/bin/echo";
+            cmd[base.length + 1] = "zama-ok";
+            StringBuilder shown = new StringBuilder();
+            for (String a : cmd) shown.append(a).append(' ');
+            long t0 = System.currentTimeMillis();
+            try {
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+                pb.redirectErrorStream(true);
+                pb.environment().put("PROOT_TMP_DIR", dir().getAbsolutePath());
+                Process p = pb.start();
+                BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = r.readLine()) != null && sb.length() < 400) sb.append(line).append(" | ");
+                boolean done = p.waitFor(12, java.util.concurrent.TimeUnit.SECONDS);
+                int code = done ? p.exitValue() : -1;
+                if (!done) p.destroy();
+                String first = sb.length() > 0 ? sb.toString() : "(koi output nahi)";
+                log("proot test #" + (i + 1) + ": exit=" + code + " | out: " + first.trim() + " | " + (System.currentTimeMillis() - t0) + "ms | " + shown.toString().replace(rootfs().getAbsolutePath(), "<rootfs>"));
+                if (code == 0 && sb.toString().contains("zama-ok")) { goodVariant = i; log("proot variant #" + (i + 1) + " chala - isi se shell khulega"); return i; }
+            } catch (Exception e) {
+                log("proot test #" + (i + 1) + " exception: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            }
+        }
+        log("proot ke saare variants fail - is phone par proot block lagta hai");
+        return -1;
+    }
+
     /** persistent shell - proot ke andar */
     public synchronized void start() {
         if (proc != null) { out("[shell pehle se chalu hai]\n"); return; }
@@ -248,12 +299,21 @@ public class LinuxManager {
             String proot = prootPath();
             log("shell start: proot=" + proot + " rootfs=" + rootfs().getAbsolutePath());
             if (!new File(proot).exists()) { fail("proot binary nahi mili (" + proot + "). APK dobara install karo."); return; }
-            String[] base = new String[]{ proot, "-0", "-r", rootfs().getAbsolutePath(),
-                "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/sdcard",
-                "-w", "/root",
-                "/usr/bin/env", "-i", "HOME=/root", "TERM=xterm-256color",
-                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-                "/bin/sh", "-i" };
+            int v = probe();
+            if (v < 0) {
+                js("window.__linuxBroken && window.__linuxBroken('Is phone par Linux layer nahi chal sakti (phone ne proot block kiya). Baaki desktop chalta rahega.')");
+                fail("proot is phone par nahi chala - neeche Madad dabao aur log bhejo");
+                return;
+            }
+            String[] vb = variants().get(v);
+            String[] base = new String[vb.length + 6];
+            System.arraycopy(vb, 0, base, 0, vb.length);
+            base[vb.length] = "/usr/bin/env";
+            base[vb.length + 1] = "-i";
+            base[vb.length + 2] = "HOME=/root";
+            base[vb.length + 3] = "TERM=xterm-256color";
+            base[vb.length + 4] = "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
+            base[vb.length + 5] = "/bin/sh";
             ProcessBuilder pb = new ProcessBuilder(base);
             pb.redirectErrorStream(true);
             pb.environment().put("PROOT_TMP_DIR", dir().getAbsolutePath());

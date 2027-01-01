@@ -776,13 +776,28 @@
       window.__linuxInstalled = function (n) { toast('Linux install ho gaya (' + n + ' files)'); info.installed = true; renderTerm(); };
       window.__linuxExit = function () { log('[shell band]'); inRow.style.display = 'none'; };
       window.__linuxReset = function () { log('[reset ho gaya]'); };
+      window.__linuxBroken = function (msg) {
+        log('BROKEN: ' + msg, 'err');
+        head.innerHTML = '<div class="crumb">Linux layer</div>' +
+          '<div class="frow"><div class="nm" style="white-space:normal">' + esc(msg) +
+          '<br><br>Desktop ka baaki hissa waisa hi chalega. Log copy karke bhejo - usme proot test ka exact reason hai.</div></div>';
+        inRow.style.display = 'none';
+        toast('Linux is phone par nahi chali');
+      };
 
+      var helpBtn = el('button', 'btn', 'Madad');
+      helpBtn.style.cssText = 'margin:0 8px 8px;padding:10px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#cfd9e8;font-weight:600;width:calc(100% - 16px)';
+      helpBtn.onclick = function () {
+        openLogWindow();
+        toast('Log copy karke bhejo - usme poora reason hai');
+      };
       var logBtn = el('button', 'btn', 'Log');
       logBtn.style.cssText = 'margin:8px;padding:10px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#cfd9e8;font-weight:600;width:calc(100% - 16px)';
       logBtn.onclick = function () { openLogWindow(); };
       wrap.appendChild(head);
       wrap.appendChild(out);
       wrap.appendChild(logBtn);
+      wrap.appendChild(helpBtn);
       wrap.appendChild(inRow);
       inRow.style.display = 'none';
       rec.body.appendChild(wrap);
