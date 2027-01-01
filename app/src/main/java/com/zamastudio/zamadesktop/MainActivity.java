@@ -303,6 +303,21 @@ public class MainActivity extends Activity {
             }
         }
 
+        /* ---------------- v0.9: app log (Log window me dikhta hai) ---------------- */
+        private final StringBuilder appLogBuf = new StringBuilder();
+
+        @JavascriptInterface
+        public void appLog(String line) {
+            try {
+                String ts = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date());
+                if (appLogBuf.length() > 20000) appLogBuf.delete(0, appLogBuf.length() - 16000);
+                appLogBuf.append(ts).append("  ").append(line == null ? "" : line).append('\n');
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public String appLogText() { return appLogBuf.toString(); }
+
         /* ---------------- v0.8: camera + alarm ---------------- */
         @JavascriptInterface
         public String takePhoto() {

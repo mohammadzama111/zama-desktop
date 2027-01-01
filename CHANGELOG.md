@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9
+- Fix: window ka content status bar ke neeche nahi jata (body min-height fix) - Clock, Files sab poore dikhte hain.
+- Clock naya compact layout: ghadi, timer, stopwatch, alarm - 320px height me bhi poora, kuch nahi katta.
+- Log window me ab Desktop log bhi: storage permission, /sdcard list, apps list, app launch, tour start/khatam, alarm intent - har line timestamp ke saath.
+
 ## 0.8
 - Naye apps: Photos (DCIM/Pictures/Download se grid), Video Player (in-app + phone player), Music Player (mp3/m4a), Camera (phone camera se photo, /sdcard/DCIM/ZamaDesktop me), Clock (ghadi + timer + stopwatch + alarm), Weather (open-meteo, net ho to; net na ho to saaf message).
 - Guide ka bada view theek: asli 2-line samjhauti, animation bada (62% width), aur Files tutorial me asli harkat - file ek folder se doosre me jati hai, naam badalta hai, delete me gayab hoti hai.

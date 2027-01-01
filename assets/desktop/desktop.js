@@ -406,6 +406,19 @@
   /* ---------------- apps ---------------- */
   var APPS = {};
 
+  /* ---------------- app log (phone par kya fail hua, Log window me dikhe) ---------------- */
+  function fullLog() {
+    var a = '';
+    try { if (B && B.appLogText) a = String(B.appLogText() || ''); } catch (e) { }
+    var b = '';
+    try { if (B && B.linuxLog) b = String(B.linuxLog() || ''); } catch (e) { }
+    if (!a && !b) return 'Browser test: phone par asli log milega.';
+    return '=== Desktop log ===\n' + (a || '(khaali)') + '\n=== Linux log ===\n' + (b || '(khaali)');
+  }
+  function logLine(txt) {
+    try { if (B && B.appLog) B.appLog(String(txt)); } catch (e) { }
+  }
+
   /* ---------------- Files: Phone storage + Apps + Linux ---------------- */
   var CLIP = null; // {mode:'copy'|'cut', path, name}
 
@@ -576,7 +589,11 @@
         else toast('Share sirf app me chalta hai');
       }
       function launchPkg(it) {
-        if (B && B.launchApp) { if (!B.launchApp(it.pkg)) toast('Ye app khul nahi paya'); }
+        if (B && B.launchApp) {
+          var ok = B.launchApp(it.pkg);
+          logLine('launchApp(' + it.pkg + '): ' + (ok ? 'ok' : 'fail'));
+          if (!ok) toast('Ye app khul nahi paya');
+        }
         else toast('Browser test: ' + it.name);
       }
 
@@ -634,6 +651,7 @@
         var si = sharedInfoObj();
         if (!path) path = si.root || '/sdcard';
         root.innerHTML = '<div class="crumb" style="gap:6px">' + tabs() + '<span style="opacity:.7;margin-left:4px">' + esc(path || si.root || '/sdcard') + '</span></div>';
+        logLine('storage: granted=' + si.granted + ' root=' + (si.root || '-') + ' sdk=' + (si.sdk || '-'));
         if (!si.granted) {
           var box = el('div', 'frow');
           box.style.cssText = 'flex-direction:column;align-items:flex-start;gap:9px;padding:12px';
@@ -648,6 +666,7 @@
           return;
         }
         var res = sharedList(path);
+        logLine('listShared(' + path + '): ok=' + res.ok + (res.ok ? ' items=' + (res.entries || []).length : ' error=' + (res.error || '?')));
         if (!res.ok) {
           root.appendChild(el('div', 'frow', res.error === 'permission' ? 'Permission nahi mili' : ('Error: ' + (res.error || 'folder nahi khula'))));
           bindTabs(); setStat('Folder nahi khula'); return;
@@ -666,6 +685,7 @@
 
       function renderApps() {
         var list = appsList();
+        logLine('listApps: ' + (list ? list.length : 0) + ' apps');
         if (filter) list = list.filter(function (a) { return (a.name || '').toLowerCase().indexOf(filter) >= 0; });
         root.innerHTML = '<div class="crumb" style="gap:6px">' + tabs() + '<span style="opacity:.7;margin-left:4px">' + list.length + ' apps</span></div>';
         if (!list.length) root.appendChild(el('div', 'frow', B ? 'Apps ki list khaali (permission?)' : 'Browser test'));
@@ -1868,33 +1888,25 @@
     title: 'Clock',
     open: function () {
       var rec = makeWindow({
-        title: 'Clock', w: 380, h: 400,
+        title: 'Clock', w: 360, h: 320,
         menu: [
           { label: 'File', items: [{ l: 'Band karo', fn: function () { closeWin(rec); } }] },
           { label: 'View', items: [{ l: 'Timer 5 min', fn: function () { startTimer(300); } }, { l: 'Stopwatch reset', fn: function () { swMs = 0; swRun = false; paint(); } }] },
-          { label: 'Help', items: [{ l: 'Madad', fn: function () { openApp('help'); } }] }
+          { label: 'Help', items: [{ l: 'Iska guide', fn: function () { openApp('guide', 'drag'); } }, { l: 'Madad', fn: function () { openApp('help'); } }] }
         ],
-        toolbar: [{ icon: 'clock', label: 'Alarm', fn: function () { setAlarm(); } }],
-        status: 'Clock'
+        status: 'Ghadi - timer, stopwatch, alarm'
       });
-      var wrap = el('div');
-      wrap.style.cssText = 'padding:12px;display:flex;flex-direction:column;gap:11px;font-size:12.5px';
+      var wrap = el('div', 'clockwrap');
       wrap.innerHTML =
-        '<div id="bigClock" style="font-size:32px;font-weight:800;letter-spacing:1px">--:--:--</div>' +
-        '<div style="display:flex;gap:8px;align-items:center">' +
-        '<input id="tmMin" type="number" min="1" max="180" value="5" style="width:70px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px;color:inherit">' +
-        '<button id="tmStart" style="padding:8px 12px;border-radius:8px;border:0;background:#4f7cff;color:#fff;font-weight:700">Timer chalao</button>' +
-        '<button id="tmStop" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit">Roko</button>' +
-        '<span id="tmShow" style="margin-left:auto;font-variant-numeric:tabular-nums;opacity:.85">00:00</span></div>' +
-        '<div style="display:flex;gap:8px;align-items:center">' +
-        '<button id="swBtn" style="padding:8px 12px;border-radius:8px;border:0;background:#22c55e;color:#08210f;font-weight:700">Stopwatch</button>' +
-        '<button id="swRst" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit">Reset</button>' +
-        '<span id="swShow" style="margin-left:auto;font-variant-numeric:tabular-nums;opacity:.85">0.0 s</span></div>' +
-        '<div style="display:flex;gap:8px;align-items:center">' +
-        '<input id="alH" type="number" min="0" max="23" value="7" style="width:60px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px;color:inherit">' +
-        '<span>:</span>' +
-        '<input id="alM" type="number" min="0" max="59" value="30" style="width:60px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px;color:inherit">' +
-        '<button id="alBtn" style="padding:8px 12px;border-radius:8px;border:0;background:#f59e0b;color:#2b1700;font-weight:700">Alarm lagao</button></div>';
+        '<div class="clockbig" id="bigClock">--:--:--</div>' +
+        '<div class="clockrow"><input id="tmMin" type="number" min="1" max="180" value="5" title="minutes">' +
+        '<button class="b1" id="tmStart">Timer</button><button class="b2" id="tmStop">Roko</button>' +
+        '<span class="val" id="tmShow">00:00</span></div>' +
+        '<div class="clockrow"><button class="b3" id="swBtn">Stopwatch</button><button class="b2" id="swRst">Reset</button>' +
+        '<span class="val" id="swShow">0.0 s</span></div>' +
+        '<div class="clockrow"><input id="alH" type="number" min="0" max="23" value="7" title="hour">' +
+        '<input id="alM" type="number" min="0" max="59" value="30" title="minute">' +
+        '<button class="b4" id="alBtn">Alarm lagao</button></div>';
       rec.body.appendChild(wrap);
       var timerLeft = 0, timerOn = false, swMs = 0, swRun = false, swLast = 0;
       function beep() {
@@ -1905,31 +1917,36 @@
           o.start(); setTimeout(function () { o.stop(); ac.close(); }, 700);
         } catch (e) { }
       }
-      function startTimer(sec) { timerLeft = sec || Math.max(60, (Number(wrap.querySelector('#tmMin').value) || 5) * 60); timerOn = true; rec.setStatus('Timer chal raha hai'); }
+      function startTimer(sec) {
+        timerLeft = sec || Math.max(60, (Number(wrap.querySelector('#tmMin').value) || 5) * 60);
+        timerOn = true; rec.setStatus('Timer chal raha hai'); logLine('clock: timer start ' + timerLeft + 's');
+      }
       function paint() {
-        var d = new Date();
-        wrap.querySelector('#bigClock').textContent = d.toLocaleTimeString();
+        wrap.querySelector('#bigClock').textContent = new Date().toLocaleTimeString();
         var m = Math.floor(timerLeft / 60), s2 = timerLeft % 60;
         wrap.querySelector('#tmShow').textContent = (m < 10 ? '0' : '') + m + ':' + (s2 < 10 ? '0' : '') + s2;
         wrap.querySelector('#swShow').textContent = (swMs / 1000).toFixed(1) + ' s';
       }
       wrap.querySelector('#tmStart').onclick = function () { startTimer(); };
-      wrap.querySelector('#tmStop').onclick = function () { timerOn = false; };
-      wrap.querySelector('#swBtn').onclick = function () { swRun = !swRun; swLast = Date.now(); this.textContent = swRun ? 'Roko' : 'Stopwatch'; };
+      wrap.querySelector('#tmStop').onclick = function () { timerOn = false; rec.setStatus('Timer roka'); };
+      wrap.querySelector('#swBtn').onclick = function () {
+        swRun = !swRun; swLast = Date.now(); this.textContent = swRun ? 'Roko' : 'Stopwatch';
+      };
       wrap.querySelector('#swRst').onclick = function () { swMs = 0; swRun = false; wrap.querySelector('#swBtn').textContent = 'Stopwatch'; paint(); };
       function setAlarm() {
         var h = Number(wrap.querySelector('#alH').value), mi = Number(wrap.querySelector('#alM').value);
-        if (!(B && B.setAlarm)) { toast('Alarm sirf app me - phone ka alarm app khulega'); return; }
-        toast(B.setAlarm(h, mi) ? ('Alarm ' + h + ':' + (mi < 10 ? '0' : '') + mi + ' set') : 'Alarm app nahi mila');
+        if (!(B && B.setAlarm)) { toast('Alarm sirf app me chalta hai'); return; }
+        var ok = B.setAlarm(h, mi);
+        logLine('clock: alarm ' + h + ':' + mi + ' -> ' + (ok ? 'intent ok' : 'intent fail'));
+        toast(ok ? ('Alarm ' + h + ':' + (mi < 10 ? '0' : '') + mi + ' set') : 'Alarm app nahi mila');
       }
       wrap.querySelector('#alBtn').onclick = setAlarm;
       var iv = setInterval(function () {
-        if (timerOn && timerLeft > 0) { timerLeft--; if (timerLeft === 0) { timerOn = false; beep(); toast('Timer poora hua'); } }
+        if (timerOn && timerLeft > 0) { timerLeft--; if (timerLeft === 0) { timerOn = false; beep(); toast('Timer poora hua'); logLine('clock: timer done'); } }
         if (swRun) { var n = Date.now(); swMs += n - swLast; swLast = n; }
         paint();
       }, 1000);
       rec.app = { onClose: function () { clearInterval(iv); }, onKey: function () { return false; } };
-      rec.setStatus('Ghadi - timer, stopwatch, alarm');
       paint();
       return rec;
     }
@@ -2146,6 +2163,7 @@
       if (tourIdx >= TOUR_STEPS.length) { endTour(); return; }
       showStep();
     };
+    logLine('tour: start (step 1/' + TOUR_STEPS.length + ')');
     showStep();
   }
   function showStep() {
@@ -2169,6 +2187,7 @@
   function endTour() {
     if (tourEl) { tourEl.remove(); tourEl = null; }
     localStorage.setItem('zd:tour', 'done');
+    logLine('tour: khatam (dobara nahi dikhega)');
   }
 
   /* ---------------- clock ---------------- */
