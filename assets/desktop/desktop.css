@@ -221,9 +221,9 @@ body.light .wintoolbar .tbtn:hover{background:rgba(20,40,70,.07)}
 .guidecard .scene{width:100%;height:92px;border-radius:8px;background:linear-gradient(160deg,#0b1424,#0a101c);overflow:hidden;display:block}
 .guidecard .t{font-size:12px;font-weight:600;margin-top:7px}
 .guidecard .d{font-size:10.5px;opacity:.72;margin-top:3px;line-height:1.35}
-.guidebig{padding:12px}
-.guidebig .scene{width:100%;height:auto;max-height:150px;border-radius:12px;background:linear-gradient(160deg,#0b1424,#0a101c)}
-.guidebig .t{font-size:14px;font-weight:700;margin:10px 0 4px}
+.guidebig{padding:9px}
+.guidebig .scene{width:100%;height:104px;border-radius:12px;background:linear-gradient(160deg,#0b1424,#0a101c);display:block}
+.guidebig .t{font-size:13.5px;font-weight:700;margin:8px 0 3px}
 .guidebig .d{font-size:12px;opacity:.8;line-height:1.5}
 /* SVG animation helpers (scene ke andar) */
 .sc-win{fill:#17253c;stroke:#4f7cff;stroke-width:1.2}
