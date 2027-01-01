@@ -19,6 +19,6 @@ javac -encoding UTF-8 -source 8 -target 8 -classpath "$AJ" -d build/classes buil
 cp build/base.apk build/unsigned.apk
 (cd build && zip -q -j unsigned.apk dex/classes.dex)
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
-if [ -f ../zama-desktop.jks ]; then KS=../zama-desktop.jks; else KS=../zama-apps.jks; fi
-"$BT/apksigner" sign --ks "$KS" --ks-pass pass:zamaapps2027 --key-pass pass:zamaapps2027 --out "../$OUT" build/aligned.apk
+KS=../zama-desktop.jks
+"$BT/apksigner" sign --ks "$KS" --ks-pass pass:zamadesktop2027 --key-pass pass:zamadesktop2027 --out "../$OUT" build/aligned.apk
 "$BT/apksigner" verify "../$OUT" && echo "OK -> $OUT"
