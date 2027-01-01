@@ -19,10 +19,10 @@ jobs:
       - name: Keystore (repo secret se, warna debug key)
         run: |
           if [ -n "${{ secrets.KEYSTORE_B64 }}" ]; then
-            echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > zama-apps.jks
+            echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > zama-desktop.jks
           else
-            keytool -genkeypair -keystore zama-apps.jks -storepass zamaapps2027 -keypass zamaapps2027 \
-              -alias zamaapps -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Zama Studio, O=Zama, C=IN"
+            keytool -genkeypair -keystore zama-desktop.jks -storepass zamadesktop2027 -keypass zamadesktop2027 \
+              -alias zamadesktop -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Zama Desktop, O=Zama, C=IN"
           fi
       - name: Build
         run: |
