@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7
+- Guide window (Start menu, desktop icon aur har window ke "?" button se): 8 chhote animated tutorials - drag, snap, right-click, keyboard, app kholna/band, Files ops, Linux install, Log nikalna. Koi video file nahi, sab SVG+CSS animation (APK chhoti rehti hai).
+- Pehli baar app kholne par 5-step tour: highlight + ek line Roman Hindi me + Skip button. Sirf ek baar dikhta hai.
+- Settings me "Tour dobara dekho" button.
+
 ## 0.6
 - Landscape: app sirf landscape me khulta hai aur phone ghumane par follow karta hai.
 - Keyboard toolbar ab default chhupa hai - taskbar ke keyboard button se khulta hai, bahar tap karne par band.

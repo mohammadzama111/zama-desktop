@@ -66,6 +66,7 @@
     browser: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 2.5 14.6 0 17M12 3.5c-2.5 2.4-2.5 14.6 0 17"/></svg>',
     settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>',
     linux: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 9a3 3 0 0 1 6 0v3c0 2 2 3 2 5a4 4 0 0 1-8 0c0-2 2-3 2-5z"/><path d="M10 9h4M8 20h8"/></svg>',
+    guide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5h7a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4z"/><path d="M20 5.5h-7a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h7z"/></svg>',
     help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h8l4 4V21H6z"/><path d="M14 3.5V8h4"/></svg>',
@@ -226,7 +227,8 @@
     w.style.cssText = 'left:' + left + 'px;top:' + top + 'px;width:' + width + 'px;height:' + height + 'px;z-index:' + (++z);
     var bar = el('div', 'title');
     bar.innerHTML = '<span class="wicon">' + ico(opts.appKey || 'file') + '</span><span class="nm">' + esc(opts.title) + '</span>' +
-      '<span class="wbtns"><button class="btn min" aria-label="minimize">–</button>' +
+      '<span class="wbtns"><button class="btn help" aria-label="guide" title="Is window ka guide">?</button>' +
+      '<button class="btn min" aria-label="minimize">–</button>' +
       '<button class="btn max" aria-label="maximize">▢</button>' +
       '<button class="btn close" aria-label="close">✕</button></span>';
     var menubar = null, wintoolbar = null, statusbar = null;
@@ -277,7 +279,7 @@
 
     var rec = { el: w, title: opts.title, body: body, app: opts.app, min: false,
       menubar: menubar, toolbar: wintoolbar, statusbar: statusbar,
-      setStatus: function (t) { if (statusbar) statusbar.textContent = t; } };
+      setStatus: function (t) { if (statusbar) statusbar.textContent = t; }, helpBtn: helpBtn };
     wins.push(rec);
 
     var tb = el('button');
@@ -289,6 +291,8 @@
     tasksBar.appendChild(tb);
     rec.tab = tb;
 
+    var helpBtn = bar.querySelector('.help');
+    if (helpBtn) helpBtn.onclick = function (e) { e.stopPropagation(); openApp('guide', GUIDE_MAP[opts.appKey] || 'drag'); };
     bar.querySelector('.close').onclick = function (e) { e.stopPropagation(); closeWin(rec); };
     bar.querySelector('.min').onclick = function (e) { e.stopPropagation(); rec.min = true; w.classList.add('min'); tb.classList.remove('on'); };
     bar.querySelector('.max').onclick = function (e) {
@@ -350,6 +354,7 @@
     rz.addEventListener('pointerup', function () { rs = null; });
 
     focus(rec);
+    if (opts.max) snapWindow(rec, 'max');
     return rec;
   }
   function snapWindow(rec, where) {
@@ -385,6 +390,8 @@
     }
     var rec = APPS[name].open(arg);
     rec.appName = name;
+    var hb = rec.el.querySelector('.title .help');
+    if (hb) { rec.helpBtn = hb; hb.onclick = function (e) { e.stopPropagation(); openApp('guide', GUIDE_MAP[name] || 'drag'); }; }
     decorateWindow(rec, name);
     var wi = rec.el.querySelector('.wicon'); if (wi) wi.innerHTML = ico(ICO[name] ? name : 'file');
     return rec;
@@ -1052,12 +1059,13 @@
       var isLight = localStorage.getItem('zd:theme') === 'light';
       wrap.innerHTML = '<div class="crumb">Look</div>' +
         '<div class="frow"><div class="nm">Theme</div><button id="thBtn" style="padding:6px 12px;border-radius:9px;border:0;background:#4f7cff;color:#fff;font-weight:700">' + (isLight ? 'Light' : 'Dark') + '</button></div>' +
+        '<div class="frow"><div class="nm">Tour dobara dekho</div><button id="tourBtn" style="padding:6px 12px;border-radius:9px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-weight:700">Chalao</button></div>' +
         '<div class="frow"><div class="nm">Wallpaper</div><button id="wpBtn" style="padding:6px 12px;border-radius:9px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-weight:700">Badlo</button></div>' +
         '<div class="crumb" style="margin-top:12px">System</div>' +
         [['Model', info.model], ['Android', info.android], ['RAM', info.ram], ['ABI', info.abi], ['Home', FS.home()]]
           .map(function (r) { return '<div class="frow"><div class="nm">' + esc(r[0]) + '</div><div class="mt">' + esc(r[1] || '-') + '</div></div>'; }).join('') +
-        '<div class="crumb" style="margin-top:12px">Naya is version me (0.6)</div>' +
-        '<div class="frow"><div class="nm" style="white-space:normal">Landscape fix, keyboard sirf ⌨ button se, taskbar icons, window animation, light/dark theme, wallpaper.</div></div>' +
+        '<div class="crumb" style="margin-top:12px">Naya is version me (0.7)</div>' +
+        '<div class="frow"><div class="nm" style="white-space:normal">Guide window (8 animated tutorials), pehli baar 5-step tour, har window me "?" button, Settings se tour dobara.</div></div>' +
         '<div class="crumb" style="margin-top:12px">Linux layer</div>' +
         '<div class="frow"><div class="nm">Debian (proot)</div><div class="mt">jald aa raha hai</div></div>' +
         '<div class="frow"><div class="nm">Windows apps (chhote) - experiment</div><div class="mt">Wine, sirf chhote 32-bit programs. Bade apps nahi chalenge. Abhi nahi aaya.</div></div>';
@@ -1069,6 +1077,8 @@
         this.textContent = on ? 'Light' : 'Dark';
         toast('Theme: ' + (on ? 'Light' : 'Dark'));
       };
+      var tbtn = wrap.querySelector('#tourBtn');
+      if (tbtn) tbtn.onclick = function () { closeWin(rec); startTour(true); };
       var wpb = wrap.querySelector('#wpBtn');
       if (wpb) wpb.onclick = function () { nextWallpaper(); toast('Wallpaper badla'); };
       return rec;
@@ -1456,7 +1466,8 @@
   /* ---------------- desktop icons ---------------- */
   var DESK = [
     ['files', 'Files', '📁'], ['terminal', 'Terminal', '⌨️'], ['linux', 'Linux', '🐧'], ['store', 'Apps', '🛍️'],
-    ['notes', 'Notes', '📝'], ['editor', 'Editor', '📄'], ['browser', 'Browser', '🌐'], ['settings', 'Settings', '⚙️']
+    ['notes', 'Notes', '📝'], ['editor', 'Editor', '📄'], ['browser', 'Browser', '🌐'], ['settings', 'Settings', '⚙️'],
+    ['guide', 'Guide', '❓']
   ];
   var iconsBox = document.getElementById('icons');
   DESK.forEach(function (d) {
@@ -1474,7 +1485,7 @@
   /* ---------------- start menu ---------------- */
   var sm = document.getElementById('startmenu');
   function renderStart(filter) {
-    var items = DESK.concat([['store', 'Apps store', 'store'], ['help', 'Madad', 'help']]);
+    var items = DESK.concat([['store', 'Apps store', 'store'], ['help', 'Madad', 'help'], ['guide', 'Guide (seekho)', 'guide']]);
     CATALOG.forEach(function (a) { if (a.builtin) return; items.push([a.id, a.name, a.id]); });
     var seen = {}, uniq = [];
     items.forEach(function (d) { if (!seen[d[0]]) { seen[d[0]] = 1; uniq.push(d); } });
@@ -1596,6 +1607,7 @@
     if (has('linux', 'alpine', 'debian', 'proot')) return { app: 'linux' };
     if (has('apps', 'store', 'install', 'app kholo')) return { app: 'store' };
     if (has('setting', 'system info', 'info')) return { app: 'settings' };
+    if (has('guide', 'tutorial', 'seekho', 'sikhao')) return { app: 'guide' };
     if (has('madad', 'help', 'kya kar sakta')) return { app: 'help' };
     if (has('band karo', 'close karo', 'window band')) return { close: true };
 
@@ -1617,6 +1629,175 @@
     if (e.key === 'Enter') { var v = cmdInput.value.trim(); if (!v) return; cmdInput.value = ''; runCommand(v); }
   });
 
+  /* ---------------- Guide: animated tutorials (v0.7) ---------------- */
+  var GUIDE_MAP = { files: 'files', editor: 'editor', terminal: 'terminal', linux: 'linux', log: 'log', store: 'apps', settings: 'settings', help: 'drag' };
+
+  function sc(inner) { return '<svg viewBox="0 0 200 110" class="scene" preserveAspectRatio="xMidYMid meet">' + inner + '</svg>'; }
+  var TOURS = [
+    { id: 'drag', t: 'Window ko drag karo', d: 'Title bar (upar ki patti) pakad ke ungli chalao - window wahan chali jayegi. Chhodne par naya jagah set ho jata hai.',
+      svg: sc('<rect x="24" y="18" width="112" height="60" rx="6" class="sc-win g-anim" style="animation-name:gDrag"/>' +
+        '<rect x="24" y="18" width="112" height="15" rx="6" class="sc-bar g-anim" style="animation-name:gDrag"/>' +
+        '<circle cx="30" cy="25" r="3.2" class="sc-fill g-anim" style="animation-name:gDrag"/>' +
+        '<circle cx="62" cy="62" r="9" fill="#dbe7ff" opacity=".85" class="g-anim" style="animation-name:gDrag"/>') },
+    { id: 'snap', t: 'Snap: aadha / poora screen', d: 'Window ko left kinare tak le jao to aadha left, right kinare tak le jao to aadha right, upar le jao to poori screen.',
+      svg: sc('<rect x="14" y="20" width="86" height="64" rx="5" fill="none" stroke="#3b5070" stroke-dasharray="4 3"/>' +
+        '<rect x="100" y="20" width="86" height="64" rx="5" fill="none" stroke="#3b5070" stroke-dasharray="4 3"/>' +
+        '<rect x="52" y="30" width="96" height="46" rx="6" class="sc-win g-anim" style="animation-name:gSnap"/>' +
+        '<rect x="52" y="30" width="96" height="12" rx="6" class="sc-bar g-anim" style="animation-name:gSnap"/>') },
+    { id: 'menu', t: 'Right-click / lamba dabao', d: 'Kisi cheez par ungli 0.5 second dabaye rakho (ya mouse se right-click) - uski menu khulti hai: rename, delete, copy.',
+      svg: sc('<rect x="18" y="22" width="120" height="66" rx="7" class="sc-win"/>' +
+        '<rect x="18" y="22" width="120" height="15" rx="7" class="sc-bar"/>' +
+        '<rect x="60" y="44" width="96" height="52" rx="7" fill="#0d1726" stroke="#4f7cff" class="g-anim" style="animation-name:gMenu"/>' +
+        '<rect x="68" y="53" width="62" height="6" rx="3" class="sc-fg g-anim" style="animation-name:gMenu"/>' +
+        '<rect x="68" y="65" width="50" height="6" rx="3" class="sc-mut g-anim" style="animation-name:gMenu"/>' +
+        '<rect x="68" y="77" width="56" height="6" rx="3" class="sc-mut g-anim" style="animation-name:gMenu"/>' +
+        '<circle cx="46" cy="70" r="8" fill="#dbe7ff" opacity=".8" class="g-anim" style="animation-name:gTap"/>') },
+    { id: 'keyboard', t: 'Keyboard sirf zarurat par', d: 'Taskbar ke ⌨ button se keyboard khulta hai, bahar tap karne par chhup jata hai. Terminal me type karne ke liye yahi use karo.',
+      svg: sc('<rect x="20" y="14" width="160" height="52" rx="7" class="sc-win"/>' +
+        '<rect x="20" y="14" width="160" height="13" rx="7" class="sc-bar"/>' +
+        '<rect x="30" y="34" width="140" height="5" rx="2.5" class="sc-mut"/>' +
+        '<rect x="30" y="45" width="90" height="5" rx="2.5" class="sc-mut"/>' +
+        '<g class="g-anim" style="animation-name:gKeys">' +
+        '<rect x="18" y="72" width="26" height="20" rx="4" class="sc-key"/><rect x="48" y="72" width="26" height="20" rx="4" class="sc-key"/>' +
+        '<rect x="78" y="72" width="26" height="20" rx="4" class="sc-key"/><rect x="108" y="72" width="26" height="20" rx="4" class="sc-key"/>' +
+        '<rect x="138" y="72" width="44" height="20" rx="4" class="sc-fill"/></g>') },
+    { id: 'apps', t: 'App kholna aur band karna', d: 'Desktop icon par ek tap - window khul jati hai. Band karne ke liye upar right ✕. Taskbar me khuli window ka button bhi dikhta hai.',
+      svg: sc('<rect x="18" y="26" width="34" height="34" rx="8" class="sc-key"/><rect x="26" y="38" width="18" height="10" rx="2" class="sc-fill"/>' +
+        '<rect x="70" y="16" width="112" height="70" rx="7" class="sc-win g-anim" style="animation-name:gWinPop"/>' +
+        '<rect x="70" y="16" width="112" height="14" rx="7" class="sc-bar g-anim" style="animation-name:gWinPop"/>' +
+        '<circle cx="171" cy="23" r="5" fill="#ff8f8f" class="g-anim" style="animation-name:gWinPop"/>' +
+        '<circle cx="34" cy="52" r="8" fill="#dbe7ff" opacity=".85" class="g-anim" style="animation-name:gTap"/>') },
+    { id: 'files', t: 'Files: copy, rename, delete', d: 'Files me file par lamba dabao: Copy, Cut, Paste, Naam badlo (F2), Delete. Phone tab me asli /sdcard dikhta hai.',
+      svg: sc('<rect x="14" y="14" width="172" height="84" rx="8" class="sc-win"/>' +
+        '<rect x="14" y="14" width="172" height="16" rx="8" class="sc-bar"/>' +
+        '<rect x="24" y="38" width="152" height="14" rx="4" class="sc-win g-anim" style="animation-name:gRowHi"/>' +
+        '<rect x="24" y="58" width="152" height="14" rx="4" class="sc-win"/>' +
+        '<rect x="24" y="78" width="152" height="14" rx="4" class="sc-win"/>' +
+        '<rect x="30" y="43" width="60" height="5" rx="2.5" class="sc-fg"/><rect x="30" y="63" width="72" height="5" rx="2.5" class="sc-mut"/>' +
+        '<rect x="30" y="83" width="48" height="5" rx="2.5" class="sc-mut"/>' +
+        '<g class="g-anim" style="animation-name:gFade"><rect x="120" y="38" width="10" height="10" rx="2" class="sc-fill"/>' +
+        '<rect x="138" y="38" width="10" height="10" rx="2" fill="#ff8f8f"/></g>') },
+    { id: 'linux', t: 'Linux install karna', d: 'Linux window kholo, "Install" dabao - Alpine (3.9 MB) download hoga, phir asli shell chalega: ls, cd, apk add nano.',
+      svg: sc('<rect x="14" y="16" width="172" height="80" rx="8" class="sc-win"/>' +
+        '<rect x="14" y="16" width="172" height="16" rx="8" class="sc-bar"/>' +
+        '<rect x="24" y="44" width="152" height="10" rx="5" class="sc-key"/>' +
+        '<rect x="24" y="44" width="96" height="10" rx="5" class="sc-fill g-anim" style="animation-name:gProg"/>' +
+        '<g class="g-anim" style="animation-name:gFade"><rect x="24" y="64" width="70" height="6" rx="3" class="sc-fg"/>' +
+        '<rect x="24" y="76" width="120" height="6" rx="3" class="sc-mut"/><rect x="24" y="86" width="96" height="6" rx="3" class="sc-mut"/></g>') },
+    { id: 'log', t: 'Log nikalna (Madad)', d: 'Kuch bhi fail ho to Log window kholo - har line timestamp ke saath. "Copy" ya "Log save" dabao, phir log bhej do.',
+      svg: sc('<rect x="14" y="14" width="172" height="84" rx="8" class="sc-win"/>' +
+        '<rect x="14" y="14" width="172" height="16" rx="8" class="sc-bar"/>' +
+        '<rect x="24" y="38" width="130" height="5" rx="2.5" class="sc-mut"/><rect x="24" y="50" width="150" height="5" rx="2.5" class="sc-mut"/>' +
+        '<rect x="24" y="62" width="110" height="5" rx="2.5" class="sc-mut"/><rect x="24" y="74" width="140" height="5" rx="2.5" class="sc-mut"/>' +
+        '<rect x="126" y="82" width="52" height="12" rx="6" class="sc-fill g-anim" style="animation-name:gBlink"/>') }
+  ];
+
+  APPS.guide = {
+    title: 'Guide',
+    open: function (focusId) {
+      var rec = makeWindow({
+        title: 'Guide', w: 430, h: 430, max: true,
+        menu: [
+          { label: 'File', items: [
+            { l: 'Tour dobara chalao', fn: function () { startTour(true); } },
+            { sep: true },
+            { l: 'Band karo', fn: function () { closeWin(rec); } }
+          ] },
+          { label: 'View', items: [
+            { l: 'Sab tutorials', fn: function () { list(); } },
+            { l: 'Font bada', fn: function () { wrap.style.fontSize = '15px'; } },
+            { l: 'Font chhota', fn: function () { wrap.style.fontSize = '12px'; } }
+          ] },
+          { label: 'Help', items: [
+            { l: 'Madad', fn: function () { openApp('help'); } }
+          ] }
+        ],
+        toolbar: [
+          { icon: 'help', label: 'Tour', fn: function () { startTour(true); } },
+          { icon: 'check', label: 'Sab dekho', fn: function () { list(); } }
+        ],
+        status: TOURS.length + ' tutorials - chhote animation'
+      });
+      var wrap = el('div', 'guide');
+      rec.body.appendChild(wrap);
+
+      function list() {
+        wrap.className = 'guide';
+        wrap.innerHTML = TOURS.map(function (t) {
+          return '<div class="guiderow" data-id="' + t.id + '">' + t.svg +
+            '<div class="tx"><div class="t">' + esc(t.t) + '</div><div class="d">' + esc(t.d) + '</div></div></div>';
+        }).join('');
+        wrap.querySelectorAll('.guiderow').forEach(function (c) {
+          c.onclick = function () { big(c.getAttribute('data-id')); };
+        });
+        rec.setStatus(TOURS.length + ' tutorials - card par tap karke bada dekho');
+      }
+      function big(id) {
+        var t = TOURS.filter(function (x) { return x.id === id; })[0];
+        if (!t) { list(); return; }
+        wrap.className = 'guidebig';
+        wrap.innerHTML = '<button class="tbtn" id="gBack" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;font-size:11.5px">‹ Sab tutorials</button>' +
+          t.svg + '<div class="t">' + esc(t.t) + '</div><div class="d">' + esc(t.d) + '</div>';
+        wrap.querySelector('#gBack').onclick = list;
+        rec.setStatus(t.t);
+      }
+      rec.app = { arg: function (id) { if (id) big(id); else list(); } };
+      if (focusId) big(focusId); else list();
+      return rec;
+    }
+  };
+
+  /* ---------------- first-run tour ---------------- */
+  var TOUR_STEPS = [
+    { sel: '#icons', t: 'Apps yahan se khulte hain', d: 'Desktop icon par ek tap karo - PC jaisi window khul jayegi. Taskbar me neeche uska button bhi aayega.' },
+    { sel: '#startBtn', t: 'Start menu', d: 'Start dabao - sab apps ek jagah, upar search box. Guide bhi wahin se khulta hai.' },
+    { sel: '#kbToggle', t: 'Keyboard button', d: 'Terminal me type karne ke liye ⌨ dabao. Bahar tap karne par keyboard khud chhup jata hai.' },
+    { sel: '#winlayer', t: 'Lamba dabao = right-click', d: 'Desktop par 0.5 second dabaye rakho - naya folder, terminal, files ka menu khulta hai. Har window me bhi.' },
+    { sel: '#cmdbar', t: 'Hinglish command bar', d: '"files dikhao", "terminal kholo" ya "ls -la" likho - seedha kaam ho jata hai. Na likhna ho to sab tap se bhi hota hai.' }
+  ];
+  var tourEl = null, tourIdx = 0;
+  function startTour(force) {
+    if (!force && localStorage.getItem('zd:tour') === 'done') return;
+    closeDrop();
+    if (tourEl) tourEl.remove();
+    tourEl = el('div', 'tour on');
+    tourEl.innerHTML = '<div class="spot" id="tspot"></div><div class="card">' +
+      '<div class="st" id="tst">Step 1</div><div class="tt" id="ttt"></div><div class="dd" id="tdd"></div>' +
+      '<div class="dots" id="tdots"></div>' +
+      '<div class="row"><button id="tskip">Skip</button><button class="pri" id="tnext">Aage ›</button></div></div>';
+    document.body.appendChild(tourEl);
+    tourIdx = 0;
+    tourEl.querySelector('#tskip').onclick = function () { endTour(); };
+    tourEl.querySelector('#tnext').onclick = function () {
+      tourIdx++;
+      if (tourIdx >= TOUR_STEPS.length) { endTour(); return; }
+      showStep();
+    };
+    showStep();
+  }
+  function showStep() {
+    var st = TOUR_STEPS[tourIdx];
+    var target = document.querySelector(st.sel);
+    var spot = tourEl.querySelector('#tspot');
+    if (target) {
+      var r = target.getBoundingClientRect();
+      spot.style.left = Math.max(2, r.left - 6) + 'px';
+      spot.style.top = Math.max(2, r.top - 6) + 'px';
+      spot.style.width = Math.max(30, r.width + 12) + 'px';
+      spot.style.height = Math.max(24, r.height + 12) + 'px';
+      spot.style.display = 'block';
+    } else { spot.style.display = 'none'; }
+    tourEl.querySelector('#tst').textContent = 'Step ' + (tourIdx + 1) + ' / ' + TOUR_STEPS.length;
+    tourEl.querySelector('#ttt').textContent = st.t;
+    tourEl.querySelector('#tdd').textContent = st.d;
+    tourEl.querySelector('#tdots').innerHTML = TOUR_STEPS.map(function (_, i) { return '<i class="' + (i === tourIdx ? 'on' : '') + '"></i>'; }).join('');
+    tourEl.querySelector('#tnext').textContent = tourIdx === TOUR_STEPS.length - 1 ? 'Samajh gaya ✓' : 'Aage ›';
+  }
+  function endTour() {
+    if (tourEl) { tourEl.remove(); tourEl = null; }
+    localStorage.setItem('zd:tour', 'done');
+  }
+
   /* ---------------- clock ---------------- */
   function tick() {
     var d = new Date();
@@ -1627,6 +1808,7 @@
 
   /* ---------------- boot ---------------- */
   applyTheme(localStorage.getItem('zd:theme') === 'light');
+  setTimeout(function () { if (!tourEl) startTour(false); }, 1600);
   applyWallpaper(Number(localStorage.getItem('zd:wall') || 0));
   window.ZamaDesktop = { openApp: openApp, runCommand: runCommand, toast: toast, wins: wins };
   if (MOCK) { setTimeout(function () { openApp('files'); }, 300); }
