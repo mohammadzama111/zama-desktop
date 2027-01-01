@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "apps": [
+    {"id":"files","name":"File Manager","cat":"Files","size":"built-in","builtin":true,"desc":"Phone ki asli files - browse, rename, delete"},
+    {"id":"terminal","name":"Terminal","cat":"Dev","size":"built-in","builtin":true,"desc":"Android ka asli shell - ls, cd, cat, df"},
+    {"id":"editor","name":"Text Editor","cat":"Office","size":"built-in","builtin":true,"desc":"Text file kholo aur save karo"},
+    {"id":"notes","name":"Notes","cat":"Office","size":"built-in","builtin":true,"desc":"Quick notes, phone me save"},
+    {"id":"browser","name":"Browser","cat":"Internet","size":"built-in","builtin":true,"desc":"Web window"},
+    {"id":"calc","name":"Calculator","cat":"Tools","size":"0.1 MB","desc":"Basic + percent calculator"},
+    {"id":"pdf","name":"PDF Reader","cat":"Office","size":"0.1 MB","desc":"PDF kholo aur padho (phone ka viewer)"},
+    {"id":"media","name":"Media Player","cat":"Media","size":"0.1 MB","desc":"Video/audio file chalao"},
+    {"id":"archive","name":"Archive","cat":"Tools","size":"0.1 MB","desc":"ZIP kholo aur banao"},
+    {"id":"snap","name":"Screenshot","cat":"Tools","size":"0.1 MB","desc":"Desktop ka screenshot save karo"}
+  ]
+}

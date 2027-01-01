@@ -1,0 +1,120 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#060a12;color:#e8eef7;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;font-size:14px}
+button,input{font:inherit;color:inherit}
+.wall{position:fixed;inset:0;background:
+  radial-gradient(1200px 600px at 20% -10%, #1b3a6b 0%, transparent 60%),
+  radial-gradient(900px 500px at 90% 10%, #3b1f5e 0%, transparent 55%),
+  linear-gradient(160deg,#0a1220 0%,#0d1626 45%,#0a0f1a 100%);
+  display:flex;flex-direction:column}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,86px);gap:6px;padding:14px 12px 0;align-content:start}
+.dicon{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;background:none;border:0;
+  color:#dfe8f5;font-size:11px;text-align:center;line-height:1.2;transition:background .16s,transform .16s}
+.dicon:active{transform:scale(.94);background:rgba(255,255,255,.08)}
+.dicon .gl{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 8px 20px -12px #000}
+.winlayer{flex:1;position:relative;overflow:hidden}
+
+/* window */
+.win{position:absolute;display:flex;flex-direction:column;min-width:220px;min-height:150px;
+  background:rgba(16,24,38,.94);border:1px solid rgba(120,160,220,.22);border-radius:14px;overflow:hidden;
+  box-shadow:0 26px 60px -24px #000,0 0 0 1px rgba(255,255,255,.03) inset;backdrop-filter:blur(18px);
+  animation:pop .18s cubic-bezier(.2,.7,.3,1)}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
+.win.min{display:none}
+.title{display:flex;align-items:center;gap:8px;padding:9px 10px;background:rgba(255,255,255,.05);
+  border-bottom:1px solid rgba(255,255,255,.07);touch-action:none;cursor:grab}
+.title .nm{flex:1;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title .wicon{width:18px;height:18px;color:#9fc0ff;flex:none}
+.title .wicon svg{width:16px;height:16px}
+.title .wbtns{display:flex;gap:2px;flex:none}
+.title .btn{width:32px;height:26px;border-radius:6px;display:grid;place-items:center;background:transparent;
+  border:0;color:#cfd9e8;font-size:13px}
+.title .btn:active{background:rgba(255,255,255,.16)}
+.title .btn.close{color:#ffb4b4}
+.title .btn.close:active{background:#c42b1c;color:#fff}
+.ssearch{padding:6px 4px 10px}
+.ssearch input{width:100%;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.14);color:#e8eef7;font-size:12.5px;outline:none}
+.startmenu{max-height:62vh;overflow:auto}
+.body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
+.resize{position:absolute;right:2px;bottom:2px;width:22px;height:22px;touch-action:none;opacity:.55}
+
+/* terminal */
+.term{display:flex;flex-direction:column;height:100%;background:#05080f;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.term .out{flex:1;overflow:auto;padding:10px;white-space:pre-wrap;word-break:break-word;line-height:1.45;color:#c9e6ff}
+.term .out .cmd{color:#7ee787}
+.term .out .err{color:#ff8b8b}
+.term .in{display:flex;align-items:center;gap:6px;padding:8px;border-top:1px solid rgba(255,255,255,.08);background:#0a1220}
+.term .in span{color:#7ee787;font-weight:700}
+.term .in input{flex:1;background:none;border:0;outline:none;color:#e6f0ff;font-family:inherit;font-size:12.5px}
+
+/* files */
+.files{padding:8px}
+.frow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px}
+.frow:active{background:rgba(255,255,255,.07)}
+.frow .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:rgba(255,255,255,.08)}
+.frow .nm{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .mt{color:#7b8ba3;font-size:11px}
+.crumb{display:flex;gap:6px;padding:4px 6px 10px;color:#8fa0b8;font-size:11.5px;flex-wrap:wrap}
+
+/* browser */
+.browser{height:100%;display:flex;flex-direction:column}
+.browser .bar{display:flex;gap:6px;padding:7px;background:#0a1220;border-bottom:1px solid rgba(255,255,255,.08)}
+.browser .bar input{flex:1;background:#111a29;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:7px 10px;font-size:12px;outline:none}
+.browser iframe{flex:1;border:0;background:#fff;width:100%}
+
+/* notes */
+.notes{height:100%;display:flex;flex-direction:column;padding:10px;gap:8px}
+.notes textarea{flex:1;background:#0a1220;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;
+  color:#e8eef7;font-size:13px;outline:none;resize:none}
+
+/* taskbar */
+.taskbar{height:54px;display:flex;align-items:center;gap:8px;padding:0 10px;
+  background:rgba(10,16,26,.86);border-top:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px)}
+.start{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);font-size:12.5px;font-weight:600}
+.start:active{background:rgba(255,255,255,.16)}
+.slogo{width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#4f7cff,#8b5cf6)}
+.tasks{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tasks::-webkit-scrollbar{display:none}
+.tasks button{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);font-size:11.5px;white-space:nowrap;max-width:150px}
+.tasks button.on{background:rgba(79,124,255,.28);border-color:rgba(79,124,255,.55)}
+.tray{font-size:11.5px;color:#a7b6cc;font-variant-numeric:tabular-nums}
+
+/* keyboard toolbar */
+.kbtoolbar{display:flex;gap:6px;padding:6px 8px;background:rgba(8,13,22,.9);border-top:1px solid rgba(255,255,255,.07);
+  overflow-x:auto;scrollbar-width:none}
+.kbtoolbar::-webkit-scrollbar{display:none}
+.kbtoolbar button{min-width:42px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:600;color:#cfd9e8}
+.kbtoolbar button:active{background:rgba(255,255,255,.2)}
+
+/* command bar */
+.cmdbar{display:flex;gap:8px;padding:8px 10px;background:rgba(8,13,22,.94);border-top:1px solid rgba(255,255,255,.07)}
+.cmdbar input{flex:1;background:#111a29;border:1px solid rgba(120,160,220,.25);border-radius:11px;padding:11px 13px;font-size:13px;outline:none}
+.cmdbar button{padding:0 16px;border-radius:11px;border:0;background:linear-gradient(135deg,#4f7cff,#6d5cf6);color:#fff;font-weight:700;font-size:13px}
+.cmdbar button:active{filter:brightness(.92)}
+
+/* start menu */
+.startmenu{position:absolute;left:10px;bottom:112px;width:min(300px,86vw);background:rgba(14,21,34,.98);
+  border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px;display:none;box-shadow:0 30px 60px -20px #000;z-index:60}
+.startmenu.on{display:block;animation:pop .16s}
+.startmenu .it{display:flex;align-items:center;gap:10px;padding:11px;border-radius:11px;font-size:13px}
+.startmenu .it:active{background:rgba(255,255,255,.09)}
+.startmenu .it .gl{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.ctx{position:absolute;min-width:180px;background:rgba(16,24,38,.98);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:6px;display:none;z-index:70;box-shadow:0 20px 40px -16px #000}
+.ctx.on{display:block}
+.ctx .it{padding:10px 12px;border-radius:9px;font-size:12.5px}
+.ctx .it:active{background:rgba(255,255,255,.1)}
+.toast{position:fixed;left:50%;bottom:150px;transform:translate(-50%,12px);opacity:0;background:#0b1220;
+  border:1px solid rgba(255,255,255,.14);padding:10px 15px;border-radius:11px;font-size:12.5px;z-index:90;
+  transition:all .22s;max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.dicon .gl svg{width:22px;height:22px;color:#cfe0ff}
+.frow .ic svg{width:15px;height:15px;color:#a9c2e6}
+.startmenu .it .gl svg{width:16px;height:16px;color:#cfe0ff}
+.title .btn svg{width:12px;height:12px}
