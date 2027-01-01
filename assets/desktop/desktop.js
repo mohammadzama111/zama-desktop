@@ -101,11 +101,124 @@
   var tasksBar = document.getElementById('tasks');
   var wins = [], z = 10, focused = null;
 
+  var dropEl = null;
+  function closeDrop() { if (dropEl) { dropEl.remove(); dropEl = null; } }
+  function dropMenu(x, y, items) {
+    closeDrop();
+    var d = el('div', 'menudrop');
+    (items || []).forEach(function (it) {
+      if (!it || it.sep) { d.appendChild(el('div', 'sep')); return; }
+      var row = el('div', 'mi' + (it.off ? ' off' : ''));
+      row.innerHTML = '<span>' + esc(it.l) + '</span>' + (it.k ? '<span class="k">' + esc(it.k) + '</span>' : '');
+      row.onclick = function (e) { e.stopPropagation(); closeDrop(); if (it.fn) it.fn(); };
+      d.appendChild(row);
+    });
+    document.body.appendChild(d);
+    var r = d.getBoundingClientRect();
+    d.style.left = Math.max(6, Math.min(x, window.innerWidth - r.width - 6)) + 'px';
+    d.style.top = Math.max(6, Math.min(y, window.innerHeight - r.height - 6)) + 'px';
+    dropEl = d;
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (dropEl && !(e.target.closest && e.target.closest('.menudrop'))) {
+      closeDrop();
+      document.querySelectorAll('.menubar .mb').forEach(function (x) { x.classList.remove('on'); });
+    }
+  });
+
+  /* keyboard shortcuts - focused window ke app ko bhejo */
+  document.addEventListener('keydown', function (e) {
+    if (!focused || !focused.app) return;
+    var app = focused.app;
+    var tag = (e.target && e.target.tagName ? e.target.tagName : '').toLowerCase();
+    var typing = tag === 'input' || tag === 'textarea';
+    var k = (e.key || '').toLowerCase();
+    if (app.onKey && app.onKey(e, { k: k, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, typing: typing }) === true) { e.preventDefault(); return; }
+    var map = { s: 'onSave', f: 'onFind', a: 'onSelectAll', c: 'onCopy', x: 'onCut', v: 'onPaste', n: 'onNew' };
+    if ((e.ctrlKey || e.metaKey) && map[k] && app[map[k]]) { e.preventDefault(); app[map[k]](); return; }
+    if (!typing && k === 'f2' && app.onRename) { e.preventDefault(); app.onRename(); return; }
+    if (!typing && (k === 'delete' || k === 'del') && app.onDelete) { e.preventDefault(); app.onDelete(); }
+  });
+
+  /* har window ko PC jaisa dhaancha: menu bar + status bar (agar app ne khud na diya ho) */
+  function decorateWindow(rec, name) {
+    var w = rec.el, body = rec.body;
+    var fs = 13;
+    function font(d) { fs = Math.max(10, Math.min(20, fs + d)); body.style.fontSize = fs + 'px'; }
+    function copySel() {
+      var a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { try { document.execCommand('copy'); toast('Copy ho gaya'); } catch (e) { toast('Copy nahi hua'); } return; }
+      try {
+        var r = document.createRange(); r.selectNodeContents(body);
+        var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r);
+        var ok = document.execCommand('copy'); sl.removeAllRanges();
+        toast(ok ? 'Window ka text copy ho gaya' : 'Copy nahi hua');
+      } catch (e) { toast('Copy nahi hua'); }
+    }
+    function pasteIn() {
+      var a = document.activeElement;
+      if (!a || (a.tagName !== 'INPUT' && a.tagName !== 'TEXTAREA')) { toast('Pehle text box me tap karo'); return; }
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function (t) { a.value += t; }).catch(function () { toast('Clipboard nahi padha'); });
+        } else toast('Paste nahi chala');
+      } catch (e) { toast('Paste nahi chala'); }
+    }
+    if (!rec.menubar) {
+      var mb = el('div', 'menubar');
+      [['File', [
+        { l: 'Naya window', fn: function () { openApp(name); } },
+        { l: 'Screenshot (desktop)', fn: function () { openApp('snap'); } },
+        { sep: true },
+        { l: 'Band karo', k: 'Ctrl+W', fn: function () { closeWin(rec); } }
+      ]],
+      ['Edit', [
+        { l: 'Copy', k: 'Ctrl+C', fn: copySel },
+        { l: 'Paste', k: 'Ctrl+V', fn: pasteIn },
+        { l: 'Select all', k: 'Ctrl+A', fn: function () { var a = document.activeElement; if (a && a.select) a.select(); else copySel(); } }
+      ]],
+      ['View', [
+        { l: 'Font bada', fn: function () { font(1); } },
+        { l: 'Font chhota', fn: function () { font(-1); } },
+        { l: 'Poori screen', fn: function () { snapWindow(rec, 'max'); } },
+        { l: 'Chhota karo', fn: function () { rec.min = true; rec.el.classList.add('min'); if (rec.tab) rec.tab.classList.remove('on'); } }
+      ]],
+      ['Help', [
+        { l: 'Shortcuts', fn: function () { toast('Ctrl+S save · Ctrl+C copy · Ctrl+V paste · F2 rename · Del delete · Ctrl+W band'); } },
+        { l: 'Madad', fn: function () { openApp('help'); } }
+      ]]].forEach(function (m) {
+        var b = el('div', 'mb', m[0]);
+        b.onclick = function (e) {
+          e.stopPropagation();
+          mb.querySelectorAll('.mb').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          var r = b.getBoundingClientRect();
+          dropMenu(r.left, r.bottom + 2, m[1]);
+        };
+        mb.appendChild(b);
+      });
+      w.insertBefore(mb, body);
+      rec.menubar = mb;
+    }
+    if (!rec.statusbar) {
+      var sb = el('div', 'statusbar');
+      sb.innerHTML = '<span>' + esc(rec.title) + '</span><span class="sb2">Zama Desktop 0.6</span>';
+      w.insertBefore(sb, w.querySelector('.resize'));
+      rec.statusbar = sb;
+      rec.setStatus = function (t) { sb.innerHTML = '<span>' + esc(t) + '</span><span class="sb2">0.6</span>'; };
+    }
+    if (!rec.app) rec.app = {};
+    if (!rec.app.onKey) rec.app.onKey = function (e, m) { if (m.ctrl && m.k === 'w') { closeWin(rec); return true; } return false; };
+    if (!rec.app.onCopy) rec.app.onCopy = copySel;
+    if (!rec.app.onPaste) rec.app.onPaste = pasteIn;
+    if (!rec.app.onSelectAll) rec.app.onSelectAll = function () { var a = document.activeElement; if (a && a.select) a.select(); else copySel(); };
+  }
+
   function makeWindow(opts) {
     var w = el('div', 'win');
     var narrow = layer.clientWidth < 560;
     var width = Math.min(opts.w || 340, layer.clientWidth - (narrow ? 12 : 16));
-    var height = Math.min(opts.h || 400, Math.round(layer.clientHeight * (narrow ? 0.66 : 0.72)), layer.clientHeight - 12);
+    var height = Math.min(opts.h || 400, Math.round(layer.clientHeight * (narrow ? 0.82 : 0.86)), layer.clientHeight - 12);
     if (narrow) width = layer.clientWidth - 12;
     var step = (wins.length % 5) * 22;
     var left = Math.max(6, Math.min(layer.clientWidth - width - 6, 10 + step));
@@ -116,16 +229,59 @@
       '<span class="wbtns"><button class="btn min" aria-label="minimize">–</button>' +
       '<button class="btn max" aria-label="maximize">▢</button>' +
       '<button class="btn close" aria-label="close">✕</button></span>';
+    var menubar = null, wintoolbar = null, statusbar = null;
+    if (opts.menu && opts.menu.length) {
+      menubar = el('div', 'menubar');
+      opts.menu.forEach(function (m) {
+        var b = el('div', 'mb', m.label);
+        b.onclick = function (e) {
+          e.stopPropagation();
+          menubar.querySelectorAll('.mb').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          var r = b.getBoundingClientRect();
+          dropMenu(r.left, r.bottom + 2, m.items);
+        };
+        menubar.appendChild(b);
+      });
+    }
+    if (opts.toolbar && opts.toolbar.length) {
+      wintoolbar = el('div', 'wintoolbar');
+      opts.toolbar.forEach(function (t) {
+        if (t.sep) { wintoolbar.appendChild(el('div', 'tsep')); return; }
+        if (t.search) {
+          var si = el('input', 'tsearch');
+          si.type = 'search'; si.placeholder = t.search; si.id = t.id || '';
+          if (t.oninput) si.oninput = function () { t.oninput(si.value); };
+          wintoolbar.appendChild(si);
+          return;
+        }
+        var bt = el('button', 'tbtn');
+        bt.innerHTML = (t.icon ? '<span style="display:inline-flex;width:14px;height:14px">' + ico(t.icon) + '</span>' : '') +
+          (t.label ? '<span>' + esc(t.label) + '</span>' : '');
+        bt.title = t.title || t.label || '';
+        bt.onclick = t.fn;
+        wintoolbar.appendChild(bt);
+      });
+    }
+    if (opts.status) { statusbar = el('div', 'statusbar'); statusbar.textContent = typeof opts.status === 'function' ? opts.status() : opts.status; }
     var body = el('div', 'body');
     var rz = el('div', 'resize');
     rz.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="rgba(255,255,255,.5)"><path d="M13 5 5 13M13 9l-4 4"/></svg>';
-    w.appendChild(bar); w.appendChild(body); w.appendChild(rz);
+    w.appendChild(bar);
+    if (menubar) w.appendChild(menubar);
+    if (wintoolbar) w.appendChild(wintoolbar);
+    w.appendChild(body);
+    if (statusbar) w.appendChild(statusbar);
+    w.appendChild(rz);
     layer.appendChild(w);
 
-    var rec = { el: w, title: opts.title, body: body, app: opts.app, min: false };
+    var rec = { el: w, title: opts.title, body: body, app: opts.app, min: false,
+      menubar: menubar, toolbar: wintoolbar, statusbar: statusbar,
+      setStatus: function (t) { if (statusbar) statusbar.textContent = t; } };
     wins.push(rec);
 
-    var tb = el('button'); tb.textContent = opts.title;
+    var tb = el('button');
+    tb.innerHTML = '<span class="tbico">' + ico(opts.appKey || 'files') + '</span><span>' + esc(opts.title) + '</span>';
     tb.onclick = function () {
       if (rec.min) { rec.min = false; w.classList.remove('min'); }
       focus(rec);
@@ -212,6 +368,7 @@
     if (rec.app && rec.app.onFocus) rec.app.onFocus();
   }
   function closeWin(rec) {
+    if (typeof showKb === 'function') showKb(false);
     if (rec.app && rec.app.onClose) rec.app.onClose();
     rec.el.remove(); rec.tab.remove();
     wins = wins.filter(function (r) { return r !== rec; });
@@ -228,6 +385,7 @@
     }
     var rec = APPS[name].open(arg);
     rec.appName = name;
+    decorateWindow(rec, name);
     var wi = rec.el.querySelector('.wicon'); if (wi) wi.innerHTML = ico(ICO[name] ? name : 'file');
     return rec;
   }
@@ -235,21 +393,283 @@
   /* ---------------- apps ---------------- */
   var APPS = {};
 
+  /* ---------------- Files: Phone storage + Apps + Linux ---------------- */
+  var CLIP = null; // {mode:'copy'|'cut', path, name}
+
+  function sharedInfoObj() {
+    if (B && B.sharedInfo) { try { return JSON.parse(B.sharedInfo() || '{}') || {}; } catch (e) { return { granted: false }; } }
+    return { granted: true, root: '/sdcard', sdk: 34, free: 3200000000, total: 32000000000, dirs: [
+      { name: 'Download', path: '/sdcard/Download', exists: true },
+      { name: 'DCIM', path: '/sdcard/DCIM', exists: true },
+      { name: 'Pictures', path: '/sdcard/Pictures', exists: true },
+      { name: 'WhatsApp', path: '/sdcard/WhatsApp', exists: false },
+      { name: 'Music', path: '/sdcard/Music', exists: true },
+      { name: 'Documents', path: '/sdcard/Documents', exists: false },
+      { name: 'Movies', path: '/sdcard/Movies', exists: false },
+      { name: 'Android', path: '/sdcard/Android', exists: true }
+    ] };
+  }
+  function sharedList(p) {
+    if (B && B.listShared) {
+      try { return JSON.parse(B.listShared(p) || '{}') || { ok: false, error: 'bridge' }; } catch (e) { return { ok: false, error: 'bridge error' }; }
+    }
+    return { ok: true, path: p, entries: mockList(p) };
+  }
+  function appsList() {
+    if (B && B.listApps) { try { return JSON.parse(B.listApps() || '[]') || []; } catch (e) { return []; } }
+    return [{ pkg: 'com.android.chrome', name: 'Chrome', icon: '' }, { pkg: 'com.android.settings', name: 'Settings', icon: '' }];
+  }
+  function isTextFile(name) {
+    return /\.(txt|md|json|js|css|html|xml|csv|log|ini|conf|sh|py|java|c|cpp|yml|yaml)$/i.test(name || '');
+  }
+  function gb(n) { return n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n > 1e6 ? Math.round(n / 1e6) + ' MB' : Math.round((n || 0) / 1024) + ' KB'; }
+
   APPS.files = {
     title: 'Files',
     open: function (startPath) {
-      var rec = makeWindow({ title: 'Files', w: 330, h: 420 });
-      var mode = 'android';
-      var path = startPath || FS.home();
+      var mode = 'phone';
+      var path = startPath || '';
       var lpath = '/';
+      var sel = null;
+      var filter = '';
+      var lastStatus = '';
       var root = el('div', 'files');
+      var rec = makeWindow({
+        title: 'Files', w: 430, h: 430,
+        menu: [
+          { label: 'File', items: [
+            { l: 'Naya folder', k: 'Ctrl+N', fn: function () { newFolder(); } },
+            { l: 'Nayi file', fn: function () { newFile(); } },
+            { sep: true },
+            { l: 'Kholo', k: 'Enter', fn: function () { openSel(); } },
+            { l: 'Share', fn: function () { shareSel(); } },
+            { sep: true },
+            { l: 'Band karo', k: 'Ctrl+W', fn: function () { closeWin(rec); } }
+          ] },
+          { label: 'Edit', items: [
+            { l: 'Copy', k: 'Ctrl+C', fn: function () { doCopy('copy'); } },
+            { l: 'Cut', k: 'Ctrl+X', fn: function () { doCopy('cut'); } },
+            { l: 'Paste', k: 'Ctrl+V', fn: function () { doPaste(); } },
+            { sep: true },
+            { l: 'Naam badlo', k: 'F2', fn: function () { renameSel(); } },
+            { l: 'Delete', k: 'Del', fn: function () { deleteSel(); } }
+          ] },
+          { label: 'View', items: [
+            { l: 'Phone storage', fn: function () { mode = 'phone'; render(); } },
+            { l: 'Installed apps', fn: function () { mode = 'apps'; render(); } },
+            { l: 'Linux files', fn: function () { mode = 'linux'; render(); } },
+            { sep: true },
+            { l: 'Refresh', k: 'F5', fn: function () { render(); } }
+          ] },
+          { label: 'Help', items: [
+            { l: 'Madad', fn: function () { openApp('help'); } },
+            { l: 'Ye build (0.6)', fn: function () { toast('Zama Desktop 0.6 - Files: Phone/Apps/Linux, asli file ops'); } }
+          ] }
+        ],
+        toolbar: [
+          { icon: 'folder', title: 'Upar wala folder', label: 'Up', fn: function () { goUp(); } },
+          { icon: 'check', title: 'Refresh', label: 'Refresh', fn: function () { render(); } },
+          { sep: true },
+          { icon: 'folder', title: 'Naya folder', label: 'Folder', fn: function () { newFolder(); } },
+          { icon: 'file', title: 'Nayi file', label: 'File', fn: function () { newFile(); } },
+          { icon: 'install', title: 'Paste', label: 'Paste', fn: function () { doPaste(); } },
+          { icon: 'archive', title: 'Delete', label: 'Delete', fn: function () { deleteSel(); } },
+          { sep: true },
+          { search: 'Search is folder me...', oninput: function (v) { filter = v.trim().toLowerCase(); render(); } }
+        ],
+        status: 'Ready'
+      });
       rec.body.appendChild(root);
 
-      function header() {
-        return '<div class="crumb" style="gap:8px">' +
-          '<span data-m="android" style="padding:4px 9px;border-radius:999px;border:1px solid ' + (mode === 'android' ? 'rgba(79,124,255,.7);background:rgba(79,124,255,.2)' : 'rgba(255,255,255,.12)') + '">Phone</span>' +
-          '<span data-m="linux" style="padding:4px 9px;border-radius:999px;border:1px solid ' + (mode === 'linux' ? 'rgba(79,124,255,.7);background:rgba(79,124,255,.2)' : 'rgba(255,255,255,.12)') + '">Linux</span>' +
-          '<span style="opacity:.7">' + esc(mode === 'android' ? path : 'rootfs' + lpath) + '</span></div>';
+      function tabs() {
+        function t(id, label) {
+          var on = mode === id;
+          return '<span data-m="' + id + '" style="padding:4px 9px;border-radius:999px;cursor:pointer;border:1px solid ' +
+            (on ? 'rgba(79,124,255,.7);background:rgba(79,124,255,.22)' : 'rgba(255,255,255,.12)') + '">' + label + '</span>';
+        }
+        return t('phone', 'Phone') + t('apps', 'Apps') + t('linux', 'Linux');
+      }
+      function bindTabs() {
+        root.querySelectorAll('[data-m]').forEach(function (n) {
+          n.onclick = function () { mode = n.getAttribute('data-m'); render(); };
+        });
+      }
+      function setStat(t) { lastStatus = t; rec.setStatus(t); }
+
+      function goUp() {
+        if (mode === 'linux') {
+          var p2 = lpath.split('/'); p2.pop(); lpath = p2.join('/') || '/'; render(); return;
+        }
+        if (mode === 'phone') {
+          var si = sharedInfoObj();
+          if (!path || path === si.root) { toast('Ye sabse upar ka folder hai'); return; }
+          var parts = path.split('/'); parts.pop();
+          path = parts.join('/') || si.root; sel = null; render();
+        }
+      }
+
+      function rowFor(it, full) {
+        var row = el('div', 'frow');
+        row.setAttribute('data-name', it.name);
+        if (sel === it.name) row.style.background = 'rgba(79,124,255,.28)';
+        var ic = it.iconImg ? '<img src="' + it.iconImg + '" style="width:22px;height:22px;border-radius:5px">' : ico(it.dir ? 'folder' : (it.app ? 'install' : 'file'));
+        row.innerHTML = '<div class="ic">' + ic + '</div>' +
+          '<div class="nm">' + esc(it.name) + '</div>' +
+          '<div class="mt">' + (it.dir || it.app ? '' : fmtSize(it.size || 0)) + '</div>';
+        row.onclick = function () {
+          if (mode === 'apps') { launchPkg(it); return; }
+          if (it.dir) { if (mode === 'linux') { lpath = full; } else { path = full; } sel = null; render(); return; }
+          openEntry(it, full);
+        };
+        row.oncontextmenu = function (e) { e.preventDefault(); sel = it.name; itemMenu(e.clientX, e.clientY, it, full); };
+        var lp = null;
+        row.addEventListener('pointerdown', function (e) { lp = setTimeout(function () { sel = it.name; itemMenu(e.clientX, e.clientY, it, full); }, 520); });
+        row.addEventListener('pointerup', function () { clearTimeout(lp); });
+        row.addEventListener('pointermove', function () { clearTimeout(lp); });
+        return row;
+      }
+
+      function itemMenu(x, y, it, full) {
+        var items = [];
+        if (mode === 'apps') {
+          items = [{ l: 'Kholo', fn: function () { launchPkg(it); } },
+                   { l: 'Package naam', fn: function () { toast(it.pkg); } }];
+        } else {
+          items = [
+            { l: 'Kholo', fn: function () { it.dir ? (mode === 'linux' ? lpath = full : path = full, render()) : openEntry(it, full); } },
+            { l: 'Share', fn: function () { sharePath(full); } },
+            { sep: true },
+            { l: 'Copy', k: 'Ctrl+C', fn: function () { CLIP = { mode: 'copy', path: full, name: it.name }; toast('Copy: ' + it.name); } },
+            { l: 'Cut', k: 'Ctrl+X', fn: function () { CLIP = { mode: 'cut', path: full, name: it.name }; toast('Cut: ' + it.name); } },
+            { l: 'Paste yahan', off: !CLIP, fn: function () { doPaste(); } },
+            { sep: true },
+            { l: 'Naam badlo', k: 'F2', fn: function () { renamePath(full, it.name); } },
+            { l: 'Delete', k: 'Del', fn: function () { deletePath(full, it.name); } },
+            { l: 'Details', fn: function () { toast(it.name + ' · ' + (it.dir ? 'folder' : fmtSize(it.size || 0)) + ' · ' + (it.mime || '')); } }
+          ];
+        }
+        dropMenu(x, y, items);
+      }
+
+      function openEntry(it, full) {
+        if (isTextFile(it.name)) { openApp('editor', full); return; }
+        if (B && B.openFile) {
+          var r = String(B.openFile(full) || '');
+          if (r !== 'ok') toast(r);
+        } else { toast('Browser test: ' + it.name); }
+      }
+      function sharePath(full) {
+        if (B && B.shareFile) { var r = String(B.shareFile(full) || ''); if (r !== 'ok') toast(r); }
+        else toast('Share sirf app me chalta hai');
+      }
+      function launchPkg(it) {
+        if (B && B.launchApp) { if (!B.launchApp(it.pkg)) toast('Ye app khul nahi paya'); }
+        else toast('Browser test: ' + it.name);
+      }
+
+      function curDir() { return mode === 'linux' ? lpath : path; }
+
+      function newFolder() {
+        var n = prompt('Folder ka naam', 'Naya folder'); if (!n) return;
+        var full = join(curDir(), n);
+        var ok = (mode === 'linux') ? false : (B && B.mkdir ? B.mkdir(full) : (vfs[full] = [], true));
+        toast(ok ? 'Folder ban gaya: ' + n : 'Folder nahi bana (permission?)');
+        render();
+      }
+      function newFile() {
+        var n = prompt('File ka naam', 'naya.txt'); if (!n) return;
+        var full = join(curDir(), n);
+        var ok = FS.write(full, '');
+        toast(ok ? 'File ban gayi: ' + n : 'File nahi bani');
+        render();
+      }
+      function doCopy(m) {
+        if (!sel) { toast('Pehle file chuno (lamba dabao)'); return; }
+        CLIP = { mode: m, path: join(curDir(), sel), name: sel };
+        toast((m === 'cut' ? 'Cut' : 'Copy') + ': ' + sel);
+      }
+      function doPaste() {
+        if (!CLIP) { toast('Clipboard khaali hai'); return; }
+        var dst = curDir();
+        if (mode === 'linux') { toast('Linux files me paste abhi nahi'); return; }
+        var r;
+        if (B && B.copyPath) r = String(CLIP.mode === 'cut' ? B.movePath(CLIP.path, dst) : B.copyPath(CLIP.path, dst));
+        else r = 'ok';
+        toast(r === 'ok' ? 'Ho gaya: ' + CLIP.name : r);
+        if (r === 'ok' && CLIP.mode === 'cut') CLIP = null;
+        render();
+      }
+      function renameSel() { if (sel) renamePath(join(curDir(), sel), sel); else toast('Pehle file chuno'); }
+      function renamePath(full, name) {
+        var n = prompt('Naya naam', name); if (!n || n === name) return;
+        var r = (B && B.renamePath) ? String(B.renamePath(full, n)) : 'ok';
+        toast(r === 'ok' ? 'Naam badal gaya' : r);
+        render();
+      }
+      function deleteSel() { if (sel) deletePath(join(curDir(), sel), sel); else toast('Pehle file chuno'); }
+      function deletePath(full, name) {
+        if (!confirm(name + ' delete karna hai?')) return;
+        var r = (B && B.remove) ? (B.remove(full) ? 'ok' : 'delete fail (permission?)') : 'ok';
+        toast(r === 'ok' ? 'Delete ho gaya' : r);
+        if (sel === name) sel = null;
+        render();
+      }
+      function openSel() { if (sel) openEntry({ name: sel, dir: false }, join(curDir(), sel)); else toast('Pehle file chuno'); }
+      function shareSel() { if (sel) sharePath(join(curDir(), sel)); else toast('Pehle file chuno'); }
+
+      function renderPhone() {
+        var si = sharedInfoObj();
+        if (!path) path = si.root || '/sdcard';
+        root.innerHTML = '<div class="crumb" style="gap:6px">' + tabs() + '<span style="opacity:.7;margin-left:4px">' + esc(path || si.root || '/sdcard') + '</span></div>';
+        if (!si.granted) {
+          var box = el('div', 'frow');
+          box.style.cssText = 'flex-direction:column;align-items:flex-start;gap:9px;padding:12px';
+          box.innerHTML = '<div class="nm">Phone storage ka permission nahi mila</div>' +
+            '<div class="mt" style="white-space:normal">Iske bina /sdcard, Download, DCIM, WhatsApp nahi dikhte. Button dabao, phir "Allow management of all files" chuno.</div>';
+          var pb = el('button', '', 'Permission do');
+          pb.style.cssText = 'padding:9px 14px;border-radius:9px;border:0;background:#4f7cff;color:#fff;font-weight:700';
+          pb.onclick = function () { if (B && B.requestStorage) { B.requestStorage(); toast('Phone ki settings khulengi - allow karke wapas aao'); } else toast('Browser test - app me chalta hai'); };
+          box.appendChild(pb);
+          root.appendChild(box);
+          bindTabs(); setStat('Permission nahi mili - storage nahi dikh raha');
+          return;
+        }
+        var res = sharedList(path);
+        if (!res.ok) {
+          root.appendChild(el('div', 'frow', res.error === 'permission' ? 'Permission nahi mili' : ('Error: ' + (res.error || 'folder nahi khula'))));
+          bindTabs(); setStat('Folder nahi khula'); return;
+        }
+        var items = (res.entries || []);
+        if (filter) items = items.filter(function (i) { return i.name.toLowerCase().indexOf(filter) >= 0; });
+        if (!items.length) root.appendChild(el('div', 'frow', filter ? 'Search me kuch nahi mila' : 'Ye folder khaali hai'));
+        items.forEach(function (it) {
+          var full = join(res.path || path, it.name);
+          root.appendChild(rowFor(it, full));
+        });
+        bindTabs();
+        var freeTxt = si.free ? gb(si.free) + ' free' : '';
+        setStat(items.length + ' items' + (sel ? ' · chuna: ' + sel : '') + (freeTxt ? ' · ' + freeTxt : ''));
+      }
+
+      function renderApps() {
+        var list = appsList();
+        if (filter) list = list.filter(function (a) { return (a.name || '').toLowerCase().indexOf(filter) >= 0; });
+        root.innerHTML = '<div class="crumb" style="gap:6px">' + tabs() + '<span style="opacity:.7;margin-left:4px">' + list.length + ' apps</span></div>';
+        if (!list.length) root.appendChild(el('div', 'frow', B ? 'Apps ki list khaali (permission?)' : 'Browser test'));
+        list.forEach(function (a) {
+          var row = el('div', 'frow');
+          row.innerHTML = '<div class="ic">' + (a.icon ? '<img src="' + a.icon + '" style="width:22px;height:22px;border-radius:5px">' : ico('install')) + '</div>' +
+            '<div class="nm">' + esc(a.name) + '</div><div class="mt">' + (a.self ? 'Zama Desktop' : '') + '</div>';
+          row.onclick = function () { launchPkg({ pkg: a.pkg, name: a.name }); };
+          row.oncontextmenu = function (e) { e.preventDefault(); itemMenu(e.clientX, e.clientY, { pkg: a.pkg, name: a.name, app: true }, a.pkg); };
+          var lp = null;
+          row.addEventListener('pointerdown', function (e) { lp = setTimeout(function () { itemMenu(e.clientX, e.clientY, { pkg: a.pkg, name: a.name, app: true }, a.pkg); }, 520); });
+          row.addEventListener('pointerup', function () { clearTimeout(lp); });
+          row.addEventListener('pointermove', function () { clearTimeout(lp); });
+          root.appendChild(row);
+        });
+        bindTabs();
+        setStat(list.length + ' apps phone me - tap karke kholo');
       }
 
       function renderLinux() {
@@ -261,106 +681,146 @@
             return { name: dir ? n.slice(0, -1) : n, dir: dir, size: 0 };
           });
         }
-        root.innerHTML = header();
-        if (!items.length) {
-          var e = el('div', 'frow', (B && B.linuxInstalled && B.linuxInstalled()) ? 'Khaali folder' : 'Linux install nahi hai - Linux window se Install karo');
-          root.appendChild(e);
-        }
-        items.sort(function (a, b) { return (b.dir - a.dir) || a.name.localeCompare(b.name); }).forEach(function (it) {
-          var row = el('div', 'frow');
-          row.innerHTML = '<div class="ic">' + ico(it.dir ? 'folder' : 'file') + '</div><div class="nm">' + esc(it.name) + '</div>';
-          row.onclick = function () {
-            var full = (lpath === '/' ? '' : lpath) + '/' + it.name;
-            if (it.dir) { lpath = full; renderLinux(); }
-            else {
-              var txt = (B && B.linuxRead) ? B.linuxRead(full.replace(/^\//, '')) : '';
-              openApp('editor', { linuxPath: full.replace(/^\//, ''), text: txt });
-            }
-          };
-          root.appendChild(row);
+        root.innerHTML = '<div class="crumb" style="gap:6px">' + tabs() + '<span style="opacity:.7;margin-left:4px">rootfs' + esc(lpath) + '</span></div>';
+        if (!items.length) root.appendChild(el('div', 'frow', (B && B.linuxInstalled && B.linuxInstalled()) ? 'Khaali folder' : 'Linux install nahi hai - Linux window se Install karo'));
+        items.forEach(function (it) {
+          var full = (lpath === '/' ? '' : lpath) + '/' + it.name;
+          root.appendChild(rowFor(it, full));
         });
-        if (lpath !== '/') {
-          var up = el('div', 'frow');
-          up.innerHTML = '<div class="ic">' + ico('folder') + '</div><div class="nm">.. (up)</div>';
-          up.onclick = function () { var p2 = lpath.split('/'); p2.pop(); lpath = p2.join('/') || '/'; renderLinux(); };
-          root.insertBefore(up, root.children[1] || null);
-        }
-        bindMode();
+        bindTabs();
+        setStat(items.length + ' items · rootfs' + lpath + ' (read-only)');
       }
 
       function render() {
+        if (mode === 'apps') { renderApps(); return; }
         if (mode === 'linux') { renderLinux(); return; }
-        root.innerHTML = header();
-        var items = FS.list(path).sort(function (a, b) { return (b.dir - a.dir) || a.name.localeCompare(b.name); });
-        if (!items.length) root.appendChild(el('div', 'frow', 'Khaali folder'));
-        items.forEach(function (it) {
-          var row = el('div', 'frow');
-          row.innerHTML = '<div class="ic">' + ico(it.dir ? 'folder' : 'file') + '</div>' +
-            '<div class="nm">' + esc(it.name) + '</div>' +
-            '<div class="mt">' + (it.dir ? '' : fmtSize(it.size)) + '</div>';
-          row.onclick = function () {
-            var full = join(path, it.name);
-            if (it.dir) { path = full; render(); }
-            else openApp('editor', full);
-          };
-          row.oncontextmenu = function (e) { e.preventDefault(); rowMenu(e.clientX, e.clientY, it, path, render); };
-          var lp = null;
-          row.addEventListener('pointerdown', function (e) { lp = setTimeout(function () { rowMenu(e.clientX, e.clientY, it, path, render); }, 550); });
-          row.addEventListener('pointerup', function () { clearTimeout(lp); });
-          row.addEventListener('pointermove', function () { clearTimeout(lp); });
-          root.appendChild(row);
-        });
-        bindMode();
+        renderPhone();
       }
 
-      function bindMode() {
-        root.querySelectorAll('[data-m]').forEach(function (n) {
-          n.onclick = function () { mode = n.getAttribute('data-m'); render(); };
-        });
-      }
-
-      rec.app = { onFocus: function () { }, arg: function (p) { if (p) { path = p; mode = 'android'; render(); } } };
+      rec.app = {
+        onFocus: function () { },
+        arg: function (p) { if (p) { path = p; mode = 'phone'; sel = null; render(); } },
+        onKey: function (e, m) {
+          if (m.k === 'f5') { render(); return true; }
+          return false;
+        },
+        onNew: newFolder,
+        onCopy: function () { doCopy('copy'); },
+        onCut: function () { doCopy('cut'); },
+        onPaste: doPaste,
+        onRename: renameSel,
+        onDelete: deleteSel,
+        onSelectAll: function () { toast('Ctrl+A: ek waqt me ek file chun sakte hain'); },
+        onSave: function () { toast('Files me save karne ki cheez nahi'); },
+        onFind: function () {
+          var si = root.querySelector('.tsearch'); if (si) si.focus();
+        }
+      };
       render();
       return rec;
     }
   };
-  function rowMenu(x, y, it, path, rerender) {
-    var full = join(path, it.name);
-    ctxMenu(x, y, [
-      ['Kholo', function () { it.dir ? openApp('files', full) : openApp('editor', full); }],
-      ['Naam badlo', function () {
-        var n = prompt('Naya naam', it.name); if (!n) return;
-        var out = FS.shell('mv "' + full + '" "' + join(path, n) + '"');
-        toast(out ? 'Ho gaya' : 'Nahi hua'); rerender();
-      }],
-      ['Delete', function () { if (confirm(it.name + ' delete?')) { FS.remove(full); rerender(); } }]
-    ]);
-  }
 
   APPS.terminal = {
     title: 'Terminal',
     open: function (firstCmd) {
-      var rec = makeWindow({ title: 'Terminal', w: 340, h: 400 });
+      var cwd = FS.home();
+      var rec = makeWindow({
+        title: 'Terminal', w: 420, h: 420,
+        menu: [
+          { label: 'File', items: [
+            { l: 'Clear', k: 'Ctrl+L', fn: function () { clearOut(); } },
+            { l: 'Log file me save', fn: function () { saveLogFile(); } },
+            { sep: true },
+            { l: 'Band karo', k: 'Ctrl+W', fn: function () { closeWin(rec); } }
+          ] },
+          { label: 'Edit', items: [
+            { l: 'Copy (poora output)', k: 'Ctrl+C', fn: function () { copyOut(); } },
+            { l: 'Paste', k: 'Ctrl+V', fn: function () { pasteIn(); } },
+            { l: 'Select all', k: 'Ctrl+A', fn: function () { copyOut(); } }
+          ] },
+          { label: 'View', items: [
+            { l: 'Font bada', fn: function () { font(1); } },
+            { l: 'Font chhota', fn: function () { font(-1); } },
+            { l: 'Clear', fn: function () { clearOut(); } }
+          ] },
+          { label: 'Help', items: [
+            { l: 'Common commands', fn: function () { toast('ls, cd Download, cat notes.txt, df -h, pwd, echo hi'); } },
+            { l: 'Madad', fn: function () { openApp('help'); } }
+          ] }
+        ],
+        toolbar: [
+          { icon: 'check', label: 'Clear', fn: function () { clearOut(); } },
+          { icon: 'file', label: 'Copy', fn: function () { copyOut(); } },
+          { icon: 'install', label: 'Paste', fn: function () { pasteIn(); } },
+          { sep: true },
+          { icon: 'folder', label: 'Log save', fn: function () { saveLogFile(); } }
+        ],
+        status: 'sh · ' + FS.home()
+      });
       var wrap = el('div', 'term');
       wrap.innerHTML = '<div class="out" id="tout"></div><div class="in"><span>$</span><input id="tin" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="command likho (ls, cd, cat...)"></div>';
       rec.body.appendChild(wrap);
       var out = wrap.querySelector('#tout'), inp = wrap.querySelector('#tin');
+      var fs = 12.5;
+      function font(d) { fs = Math.max(10, Math.min(20, fs + d)); out.style.fontSize = fs + 'px'; inp.style.fontSize = fs + 'px'; }
       function write(text, cls) {
         var d = el('div', cls || ''); d.textContent = text;
         out.appendChild(d); out.scrollTop = out.scrollHeight;
       }
+      function clearOut() { out.innerHTML = ''; write('cleared'); }
+      function copyOut() {
+        try {
+          var r = document.createRange(); r.selectNodeContents(out);
+          var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r);
+          var ok = document.execCommand('copy');
+          sl.removeAllRanges();
+          toast(ok ? 'Output copy ho gaya' : 'Copy nahi hua - text select karke copy karo');
+        } catch (e) { toast('Copy nahi hua'); }
+      }
+      function pasteIn() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(function (t) { inp.value += t; inp.focus(); }).catch(function () { toast('Clipboard padhne ki permission nahi mili'); });
+          } else toast('Paste is phone par nahi chalta - type karo');
+        } catch (e) { toast('Paste nahi hua'); }
+      }
+      function saveLogFile() {
+        var txt = Array.prototype.map.call(out.children, function (d) { return d.textContent; }).join('\n');
+        var r = (B && B.saveText) ? String(B.saveText('ZamaDesktop/terminal-log.txt', txt)) : 'ok';
+        toast(r.indexOf('/') === 0 ? 'Save: ' + r : r);
+      }
       write('Zama Desktop terminal - Android ka asli shell');
       write('Try: ls /sdcard   ·   cd Download   ·   cat notes.txt   ·   df -h');
-      var cwd = FS.home();
       function run(cmd) {
         write('$ ' + cmd, 'cmd');
         var res = FS.shell('cd "' + cwd + '" && ' + cmd);
         if (res) write(res);
+        var m = cmd.match(/^\s*cd\s+(.+)\s*$/);
+        if (m) {
+          var t = m[1].replace(/["']/g, '');
+          cwd = t.charAt(0) === '/' ? t : join(cwd, t);
+        }
+        rec.setStatus('sh · ' + cwd + ' · last: ' + (res ? 'ok' : 'khaali output'));
       }
       inp.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { var v = inp.value.trim(); inp.value = ''; if (v) run(v); }
       });
-      rec.app = { onFocus: function () { setTimeout(function () { inp.focus(); }, 50); }, arg: function (c) { if (c) run(c); }, type: function (t) { inp.value += t; inp.focus(); }, run: run };
+      rec.app = {
+        onFocus: function () { setTimeout(function () { inp.focus(); }, 50); },
+        arg: function (c) { if (c) run(c); },
+        type: function (t) { inp.value += t; inp.focus(); },
+        run: run,
+        onKey: function (e, m) {
+          if (m.ctrl && m.k === 'l') { clearOut(); return true; }
+          return false;
+        },
+        onSave: saveLogFile,
+        onCopy: copyOut,
+        onPaste: pasteIn,
+        onSelectAll: copyOut,
+        onFind: function () { toast('Terminal me Ctrl+F nahi - grep use karo'); }
+      };
       if (firstCmd) run(firstCmd);
       return rec;
     }
@@ -369,26 +829,127 @@
   APPS.editor = {
     title: 'Editor',
     open: function (file) {
-      var rec = makeWindow({ title: 'Editor', w: 340, h: 400 });
+      var linuxPath = (file && typeof file === 'object') ? file.linuxPath : null;
+      var path = (file && typeof file === 'object') ? null : (file || (FS.home() + '/note-' + Date.now() + '.txt'));
+      var dirty = false;
+      var rec = makeWindow({
+        title: 'Editor', w: 430, h: 420,
+        menu: [
+          { label: 'File', items: [
+            { l: 'Nayi file', k: 'Ctrl+N', fn: function () { newFile(); } },
+            { l: 'Save', k: 'Ctrl+S', fn: function () { doSave(); } },
+            { l: 'Save as (naam badlo)', k: 'F2', fn: function () { saveAs(); } },
+            { sep: true },
+            { l: 'Band karo', k: 'Ctrl+W', fn: function () { closeWin(rec); } }
+          ] },
+          { label: 'Edit', items: [
+            { l: 'Cut', k: 'Ctrl+X', fn: function () { document.execCommand('cut'); } },
+            { l: 'Copy', k: 'Ctrl+C', fn: function () { document.execCommand('copy'); } },
+            { l: 'Paste', k: 'Ctrl+V', fn: function () { doPaste(); } },
+            { l: 'Select all', k: 'Ctrl+A', fn: function () { ta.focus(); ta.select(); } },
+            { sep: true },
+            { l: 'Find', k: 'Ctrl+F', fn: function () { doFind(); } }
+          ] },
+          { label: 'View', items: [
+            { l: 'Font bada', fn: function () { font(1); } },
+            { l: 'Font chhota', fn: function () { font(-1); } },
+            { l: 'Word wrap on/off', fn: function () { wrapOn = !wrapOn; ta.style.whiteSpace = wrapOn ? 'pre-wrap' : 'pre'; ta.style.overflowX = wrapOn ? 'hidden' : 'auto'; } }
+          ] },
+          { label: 'Help', items: [
+            { l: 'Shortcuts', fn: function () { toast('Ctrl+S save · Ctrl+F find · Ctrl+A select all · F2 rename'); } },
+            { l: 'Madad', fn: function () { openApp('help'); } }
+          ] }
+        ],
+        toolbar: [
+          { icon: 'file', label: 'Save', fn: function () { doSave(); } },
+          { icon: 'editor', label: 'Save as', fn: function () { saveAs(); } },
+          { icon: 'help', label: 'Find', fn: function () { doFind(); } },
+          { sep: true },
+          { label: 'A-', title: 'Font chhota', fn: function () { font(-1); } },
+          { label: 'A+', title: 'Font bada', fn: function () { font(1); } }
+        ],
+        status: 'Ready'
+      });
       var wrap = el('div', 'notes');
-      var head = el('div', 'crumb', file || 'naya file');
+      var head = el('div', 'crumb', linuxPath ? ('Linux: ' + linuxPath + ' (read-only)') : path);
       var ta = el('textarea');
       var bar = el('div');
       bar.style.cssText = 'display:flex;gap:8px';
-      var save = el('button', 'btn', 'Save'); save.style.cssText = 'flex:1;padding:10px;border-radius:10px;border:0;background:#4f7cff;color:#fff;font-weight:700';
-      var linuxPath = (file && typeof file === 'object') ? file.linuxPath : null;
-      var path = (file && typeof file === 'object') ? null : (file || (FS.home() + '/note-' + Date.now() + '.txt'));
+      var save = el('button', 'btn', 'Save');
+      save.style.cssText = 'flex:1;padding:10px;border-radius:10px;border:0;background:#4f7cff;color:#fff;font-weight:700';
+      var wrapOn = true;
+      var fs = 13;
+      function font(d) { fs = Math.max(10, Math.min(22, fs + d)); ta.style.fontSize = fs + 'px'; }
       if (linuxPath) { head.textContent = 'Linux: ' + linuxPath + ' (read-only)'; ta.value = file.text || ''; ta.readOnly = true; }
-      else if (file) { try { ta.value = FS.read(file); } catch (e) { ta.value = ''; } }
-      save.onclick = function () {
+      else if (file) { try { ta.value = FS.read(path); } catch (e) { ta.value = ''; } }
+      function stat() {
+        var pos = ta.selectionStart || 0;
+        var upto = ta.value.slice(0, pos);
+        var line = upto.split('\n').length;
+        var col = pos - upto.lastIndexOf('\n');
+        rec.setStatus('Ln ' + line + ', Col ' + col + '  ·  ' + ta.value.length + ' chars  ·  ' +
+          (ta.readOnly ? 'read-only' : (dirty ? 'save nahi hua' : 'saved')));
+      }
+      function doSave() {
         if (linuxPath) { toast('Linux files read-only hain - terminal me likho'); return; }
         var ok = FS.write(path, ta.value);
+        if (ok) dirty = false;
+        head.textContent = path;
         toast(ok ? 'Save ho gaya: ' + path : 'Save nahi hua');
-      };
+        stat();
+      }
+      function saveAs() {
+        var n = prompt('File ka poora path', path); if (!n) return;
+        path = n; linuxPath = null; ta.readOnly = false; doSave();
+      }
+      function newFile() {
+        path = FS.home() + '/note-' + Date.now() + '.txt';
+        ta.value = ''; ta.readOnly = false; dirty = false; head.textContent = path; stat();
+      }
+      function doPaste() {
+        ta.focus();
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(function (t) { insertAtCursor(t); }).catch(function () { toast('Clipboard nahi padha - Ctrl+V dabao'); });
+          } else toast('Ctrl+V dabao');
+        } catch (e) { toast('Ctrl+V dabao'); }
+      }
+      function insertAtCursor(t) {
+        var a = ta.selectionStart, b = ta.selectionEnd;
+        ta.value = ta.value.slice(0, a) + t + ta.value.slice(b);
+        ta.selectionStart = ta.selectionEnd = a + t.length;
+        dirty = true; stat();
+      }
+      function doFind() {
+        var q = prompt('Kya dhoondna hai?', '');
+        if (!q) return;
+        var i = ta.value.toLowerCase().indexOf(q.toLowerCase());
+        if (i < 0) { toast('Nahi mila: ' + q); return; }
+        ta.focus(); ta.setSelectionRange(i, i + q.length);
+        var lines = ta.value.slice(0, i).split('\n').length;
+        ta.scrollTop = Math.max(0, (lines - 3) * 18);
+        toast('Mila line ' + lines);
+      }
+      save.onclick = doSave;
+      ta.addEventListener('input', function () { dirty = true; stat(); });
+      ta.addEventListener('keyup', stat);
+      ta.addEventListener('click', stat);
       bar.appendChild(save);
       wrap.appendChild(head); wrap.appendChild(ta); wrap.appendChild(bar);
       rec.body.appendChild(wrap);
-      rec.app = { arg: function (f) { if (f) { path = f; head.textContent = f; ta.value = FS.read(f); } } };
+      rec.app = {
+        arg: function (f) { if (f) { path = f; linuxPath = null; head.textContent = f; ta.value = FS.read(f); dirty = false; stat(); } },
+        onSave: doSave, onFind: doFind, onNew: newFile, onRename: saveAs,
+        onSelectAll: function () { ta.focus(); ta.select(); },
+        onCopy: function () { document.execCommand('copy'); },
+        onCut: function () { document.execCommand('cut'); },
+        onPaste: doPaste,
+        onKey: function (e, m) {
+          if (m.ctrl && m.k === 'w') { closeWin(rec); return true; }
+          return false;
+        }
+      };
+      stat();
       return rec;
     }
   };
@@ -459,21 +1020,57 @@
     }
   };
 
+  var WALLS = [
+    '',
+    'radial-gradient(1200px 600px at 20% -10%, #1b3a6b 0%, transparent 60%),radial-gradient(900px 500px at 90% 10%, #3b1f5e 0%, transparent 55%),linear-gradient(160deg,#0a1220 0%,#0d1626 45%,#0a0f1a 100%)',
+    'radial-gradient(1000px 600px at 80% -10%, #0f766e 0%, transparent 60%),linear-gradient(160deg,#04121a 0%,#0a1a22 50%,#050d12 100%)',
+    'radial-gradient(900px 500px at 10% 10%, #7c2d12 0%, transparent 55%),linear-gradient(160deg,#150a06 0%,#1b0f0a 50%,#0d0705 100%)'
+  ];
+  function applyWallpaper(i) {
+    var w = document.getElementById('wall');
+    if (!w) return;
+    var v = WALLS[i] || '';
+    if (v) w.style.background = v; else w.style.removeProperty('background');
+    localStorage.setItem('zd:wall', String(i || 0));
+  }
+  function nextWallpaper() {
+    var i = (Number(localStorage.getItem('zd:wall') || 0) + 1) % WALLS.length;
+    applyWallpaper(i);
+    return i;
+  }
+  function applyTheme(light) {
+    document.body.classList.toggle('light', !!light);
+    localStorage.setItem('zd:theme', light ? 'light' : 'dark');
+  }
+
   APPS.settings = {
     title: 'Settings',
     open: function () {
       var rec = makeWindow({ title: 'Settings', w: 320, h: 360 });
       var info = FS.info();
       var wrap = el('div', 'files');
-      wrap.innerHTML = '<div class="crumb">System</div>' +
+      var isLight = localStorage.getItem('zd:theme') === 'light';
+      wrap.innerHTML = '<div class="crumb">Look</div>' +
+        '<div class="frow"><div class="nm">Theme</div><button id="thBtn" style="padding:6px 12px;border-radius:9px;border:0;background:#4f7cff;color:#fff;font-weight:700">' + (isLight ? 'Light' : 'Dark') + '</button></div>' +
+        '<div class="frow"><div class="nm">Wallpaper</div><button id="wpBtn" style="padding:6px 12px;border-radius:9px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-weight:700">Badlo</button></div>' +
+        '<div class="crumb" style="margin-top:12px">System</div>' +
         [['Model', info.model], ['Android', info.android], ['RAM', info.ram], ['ABI', info.abi], ['Home', FS.home()]]
           .map(function (r) { return '<div class="frow"><div class="nm">' + esc(r[0]) + '</div><div class="mt">' + esc(r[1] || '-') + '</div></div>'; }).join('') +
-        '<div class="crumb" style="margin-top:12px">Naya is version me (0.4)</div>' +
-        '<div class="frow"><div class="nm" style="white-space:normal">Linux window (Alpine + proot), Log window (copy/save), Files me Linux folder, Game tools category.</div></div>' +
+        '<div class="crumb" style="margin-top:12px">Naya is version me (0.6)</div>' +
+        '<div class="frow"><div class="nm" style="white-space:normal">Landscape fix, keyboard sirf ⌨ button se, taskbar icons, window animation, light/dark theme, wallpaper.</div></div>' +
         '<div class="crumb" style="margin-top:12px">Linux layer</div>' +
         '<div class="frow"><div class="nm">Debian (proot)</div><div class="mt">jald aa raha hai</div></div>' +
         '<div class="frow"><div class="nm">Windows apps (chhote) - experiment</div><div class="mt">Wine, sirf chhote 32-bit programs. Bade apps nahi chalenge. Abhi nahi aaya.</div></div>';
       rec.body.appendChild(wrap);
+      var thb = wrap.querySelector('#thBtn');
+      if (thb) thb.onclick = function () {
+        var on = !document.body.classList.contains('light');
+        applyTheme(on);
+        this.textContent = on ? 'Light' : 'Dark';
+        toast('Theme: ' + (on ? 'Light' : 'Dark'));
+      };
+      var wpb = wrap.querySelector('#wpBtn');
+      if (wpb) wpb.onclick = function () { nextWallpaper(); toast('Wallpaper badla'); };
       return rec;
     }
   };
@@ -938,17 +1535,27 @@
 
   /* ---------------- keyboard toolbar ---------------- */
   var KB = [
-    ['Esc', '\u001b'], ['Tab', '\t'], ['Ctrl', 'CTRL'], ['Alt', 'ALT'],
+    ['Esc', '\u001b'], ['Tab', '\t'], ['Ctrl', 'CTRL'],
     ['←', 'ARROWLEFT'], ['↑', 'ARROWUP'], ['↓', 'ARROWDOWN'], ['→', 'ARROWRIGHT'],
     ['/', '/'], ['-', '-'], ['|', '|'], ['^C', '\u0003']
   ];
   var kbBox = document.getElementById('kbtoolbar');
+  var kbToggle = document.getElementById('kbToggle');
+  function showKb(on) {
+    kbBox.classList.toggle('hide', !on);
+    if (kbToggle) kbToggle.classList.toggle('on', on);
+  }
+  if (kbToggle) kbToggle.onclick = function (e) { e.stopPropagation(); showKb(kbBox.classList.contains('hide')); };
+  layer.addEventListener('pointerdown', function (e) {
+    if (kbBox.classList.contains('hide')) return;
+    if (e.target.closest && e.target.closest('#kbtoolbar')) return;
+    showKb(false);
+  });
   var ctrlOn = false, altOn = false;
   KB.forEach(function (k) {
     var b = el('button', '', k[0]);
     b.onclick = function () {
       if (k[1] === 'CTRL') { ctrlOn = !ctrlOn; b.style.background = ctrlOn ? 'rgba(79,124,255,.5)' : ''; return; }
-      if (k[1] === 'ALT') { altOn = !altOn; b.style.background = altOn ? 'rgba(79,124,255,.5)' : ''; return; }
       var t = focused && focused.app && focused.app.type;
       if (t) {
         if (ctrlOn && k[0] === '^C') { focused.app.run('\u0003'); return; }
@@ -1019,6 +1626,8 @@
   tick(); setInterval(tick, 15000);
 
   /* ---------------- boot ---------------- */
+  applyTheme(localStorage.getItem('zd:theme') === 'light');
+  applyWallpaper(Number(localStorage.getItem('zd:wall') || 0));
   window.ZamaDesktop = { openApp: openApp, runCommand: runCommand, toast: toast, wins: wins };
   if (MOCK) { setTimeout(function () { openApp('files'); }, 300); }
 })();

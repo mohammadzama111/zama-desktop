@@ -186,6 +186,245 @@ public class MainActivity extends Activity {
             try { return deleteRec(new File(path)); } catch (Exception e) { return false; }
         }
 
+        /* ---------------- v0.6: shared storage (asli /sdcard) ---------------- */
+        private boolean storageOk() {
+            if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
+            return checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        }
+
+        @JavascriptInterface
+        public boolean storageGranted() { return storageOk(); }
+
+        @JavascriptInterface
+        public void requestStorage() {
+            ui.post(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                        i.setData(Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    } else {
+                        requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE,
+                                android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 8);
+                    }
+                } catch (Exception ex) {
+                    try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); }
+                    catch (Exception ex2) { }
+                }
+            });
+        }
+
+        private File sharedRoot() {
+            File f = Environment.getExternalStorageDirectory();
+            return f == null ? new File("/sdcard") : f;
+        }
+
+        @JavascriptInterface
+        public String sharedInfo() {
+            JSONObject o = new JSONObject();
+            try {
+                File root = sharedRoot();
+                o.put("granted", storageOk());
+                o.put("root", root.getAbsolutePath());
+                o.put("sdk", Build.VERSION.SDK_INT);
+                JSONArray arr = new JSONArray();
+                String[] names = {"Download", "DCIM", "Pictures", "WhatsApp", "Music", "Documents", "Movies", "Android"};
+                for (String n : names) {
+                    File d = new File(root, n);
+                    JSONObject it = new JSONObject();
+                    it.put("name", n);
+                    it.put("path", d.getAbsolutePath());
+                    it.put("exists", d.exists() && d.isDirectory());
+                    arr.put(it);
+                }
+                o.put("dirs", arr);
+                try {
+                    android.os.StatFs st = new android.os.StatFs(root.getAbsolutePath());
+                    o.put("free", st.getAvailableBytes());
+                    o.put("total", st.getTotalBytes());
+                } catch (Exception ignored) { }
+            } catch (Exception ex) { }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public String listShared(String path) {
+            JSONObject out = new JSONObject();
+            try {
+                if (!storageOk()) { out.put("ok", false); out.put("error", "permission"); return out.toString(); }
+                File d = (path == null || path.isEmpty()) ? sharedRoot() : new File(path);
+                if (!d.exists()) { out.put("ok", false); out.put("error", "folder nahi mila"); return out.toString(); }
+                if (!d.isDirectory()) { out.put("ok", false); out.put("error", "ye folder nahi hai"); return out.toString(); }
+                JSONArray arr = new JSONArray();
+                File[] files = d.listFiles();
+                if (files != null) {
+                    java.util.Arrays.sort(files, (File a, File b) -> {
+                        if (a.isDirectory() != b.isDirectory()) return a.isDirectory() ? -1 : 1;
+                        return a.getName().compareToIgnoreCase(b.getName());
+                    });
+                    for (File f : files) {
+                        JSONObject it = new JSONObject();
+                        it.put("name", f.getName());
+                        it.put("dir", f.isDirectory());
+                        it.put("size", f.isDirectory() ? 0 : f.length());
+                        it.put("mtime", f.lastModified());
+                        it.put("mime", f.isDirectory() ? "" : mimeOf(f.getName()));
+                        arr.put(it);
+                    }
+                }
+                out.put("ok", true);
+                out.put("path", d.getAbsolutePath());
+                out.put("entries", arr);
+            } catch (Exception ex) {
+                try { out.put("ok", false); out.put("error", String.valueOf(ex.getMessage())); } catch (Exception ignored) { }
+            }
+            return out.toString();
+        }
+
+        /** text file shared storage me save (Documents/ZamaDesktop/...) */
+        @JavascriptInterface
+        public String saveText(String relPath, String text) {
+            try {
+                File root = sharedRoot();
+                File f = new File(root, relPath);
+                if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                FileOutputStream out = new FileOutputStream(f);
+                out.write(text.getBytes("UTF-8"));
+                out.close();
+                return f.getAbsolutePath();
+            } catch (Exception ex) {
+                try {
+                    File f = new File(getExternalFilesDir(null), "saved.txt");
+                    FileOutputStream out = new FileOutputStream(f);
+                    out.write(text.getBytes("UTF-8"));
+                    out.close();
+                    return f.getAbsolutePath();
+                } catch (Exception ex2) { return "save fail: " + ex2.getMessage(); }
+            }
+        }
+
+        /* ---------------- v0.6: installed apps ---------------- */
+        private String iconB64(android.graphics.drawable.Drawable d) {
+            try {
+                int sz = 96;
+                Bitmap bmp = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas c = new android.graphics.Canvas(bmp);
+                d.setBounds(0, 0, sz, sz);
+                d.draw(c);
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                bmp.compress(Bitmap.CompressFormat.PNG, 90, bo);
+                return "data:image/png;base64," + android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP);
+            } catch (Exception ex) { return ""; }
+        }
+
+        @JavascriptInterface
+        public String listApps() {
+            JSONArray arr = new JSONArray();
+            try {
+                final android.content.pm.PackageManager pm = getPackageManager();
+                Intent main = new Intent(Intent.ACTION_MAIN, null);
+                main.addCategory(Intent.CATEGORY_LAUNCHER);
+                List<android.content.pm.ResolveInfo> list = pm.queryIntentActivities(main, 0);
+                java.util.Collections.sort(list, new java.util.Comparator<android.content.pm.ResolveInfo>() {
+                    public int compare(android.content.pm.ResolveInfo a, android.content.pm.ResolveInfo b) {
+                        return a.loadLabel(pm).toString().compareToIgnoreCase(b.loadLabel(pm).toString());
+                    }
+                });
+                for (android.content.pm.ResolveInfo ri : list) {
+                    try {
+                        JSONObject o = new JSONObject();
+                        o.put("pkg", ri.activityInfo.packageName);
+                        o.put("name", ri.loadLabel(pm).toString());
+                        o.put("icon", iconB64(ri.loadIcon(pm)));
+                        o.put("self", getPackageName().equals(ri.activityInfo.packageName));
+                        arr.put(o);
+                    } catch (Exception ignored) { }
+                }
+            } catch (Exception ex) { }
+            return arr.toString();
+        }
+
+        @JavascriptInterface
+        public boolean launchApp(String pkg) {
+            try {
+                Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                if (i == null) return false;
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception ex) { return false; }
+        }
+
+        /* ---------------- v0.6: asli file kholna / share ---------------- */
+        @JavascriptInterface
+        public String shareFile(String path) {
+            try {
+                File f = new File(path);
+                if (!f.exists()) return "file nahi mili";
+                Uri u = Uri.parse("content://com.zamastudio.zamadesktop.files" + f.getAbsolutePath());
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType(mimeOf(f.getName()));
+                i.putExtra(Intent.EXTRA_STREAM, u);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent chooser = Intent.createChooser(i, "Share");
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(chooser);
+                return "ok";
+            } catch (Exception ex) { return "error: " + ex.getMessage(); }
+        }
+
+        /* ---------------- v0.6: rename / copy / move ---------------- */
+        @JavascriptInterface
+        public String renamePath(String path, String newName) {
+            try {
+                File f = new File(path);
+                File to = new File(f.getParentFile(), newName);
+                if (to.exists()) return "ye naam pehle se hai";
+                return f.renameTo(to) ? "ok" : "rename fail (permission?)";
+            } catch (Exception ex) { return "error: " + ex.getMessage(); }
+        }
+
+        private boolean copyRec(File src, File dst) {
+            try {
+                if (src.isDirectory()) {
+                    if (!dst.exists() && !dst.mkdirs()) return false;
+                    File[] kids = src.listFiles();
+                    if (kids != null) for (File k : kids) if (!copyRec(k, new File(dst, k.getName()))) return false;
+                    return true;
+                }
+                FileInputStream in = new FileInputStream(src);
+                FileOutputStream out = new FileOutputStream(dst);
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                in.close(); out.close();
+                return true;
+            } catch (Exception ex) { return false; }
+        }
+
+        @JavascriptInterface
+        public String copyPath(String src, String dstDir) {
+            try {
+                File s = new File(src);
+                File d = new File(dstDir, s.getName());
+                if (d.exists()) return "wahan pehle se hai";
+                return copyRec(s, d) ? "ok" : "copy fail";
+            } catch (Exception ex) { return "error: " + ex.getMessage(); }
+        }
+
+        @JavascriptInterface
+        public String movePath(String src, String dstDir) {
+            try {
+                File s = new File(src);
+                File d = new File(dstDir, s.getName());
+                if (d.exists()) return "wahan pehle se hai";
+                if (s.renameTo(d)) return "ok";
+                if (!copyRec(s, d)) return "move fail";
+                deleteRec(s);
+                return "ok";
+            } catch (Exception ex) { return "error: " + ex.getMessage(); }
+        }
+
         private boolean deleteRec(File f) {
             if (f.isDirectory()) {
                 File[] kids = f.listFiles();
@@ -350,11 +589,21 @@ public class MainActivity extends Activity {
                 i.setDataAndType(u, mimeOf(f.getName()));
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i);
-                return "true";
+                return "ok";
+            } catch (android.content.ActivityNotFoundException anf) {
+                return "is file ke liye phone me koi app nahi hai";
             } catch (Exception e) { return "error: " + e.getMessage(); }
         }
 
         private String mimeOf(String name) {
+            try {
+                int d = name.lastIndexOf('.');
+                if (d > 0) {
+                    String ext = name.substring(d + 1).toLowerCase();
+                    String m = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+                    if (m != null) return m;
+                }
+            } catch (Exception ignored) { }
             String n = name.toLowerCase();
             if (n.endsWith(".pdf")) return "application/pdf";
             if (n.endsWith(".mp4")) return "video/mp4";

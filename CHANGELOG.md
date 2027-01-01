@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6
+- Landscape: app sirf landscape me khulta hai aur phone ghumane par follow karta hai.
+- Keyboard toolbar ab default chhupa hai - taskbar ke keyboard button se khulta hai, bahar tap karne par band.
+- PC jaisa window dhaancha: menu bar (File/Edit/View/Help - asli items), toolbar (kaam karne wale buttons), status bar (file count, size, cursor line/col).
+- Keyboard shortcuts: Ctrl+S save, Ctrl+F find, Ctrl+A select all, Ctrl+C/X/V, F2 rename, Del delete, Ctrl+W band.
+- Har window me right-click / long-press menu.
+- Files me asli phone storage: /sdcard, Download, DCIM, Pictures, WhatsApp, Music, Documents, Movies; permission ka saaf message + "Permission do" button.
+- Files > Apps: phone ke installed apps (icon + naam), tap karke khulte hain.
+- Asli file ops: rename, delete (confirm), copy, cut, paste, share sheet, file ko uske asli app me kholna.
+- Settings me light/dark theme + 4 wallpaper, taskbar icons, window open animation.
+
 ## 0.5
 - proot probe: 5 flag-combos ek ek karke test hote hain (-0, --link2symlink, bina /sys, bina -0). Jo pehla chale wahi use hota hai.
 - Log me line: "proot test #N: exit=... | out: ... | ms | command".

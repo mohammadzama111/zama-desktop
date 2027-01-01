@@ -1,5 +1,5 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#060a12;color:#e8eef7;
+html,body{margin:0;height:100%;overflow:hidden;background:var(--desk-bg,#060a12);color:var(--desk-fg,#e8eef7);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;font-size:14px}
 button,input{font:inherit;color:inherit}
 .wall{position:fixed;inset:0;background:
@@ -7,14 +7,15 @@ button,input{font:inherit;color:inherit}
   radial-gradient(900px 500px at 90% 10%, #3b1f5e 0%, transparent 55%),
   linear-gradient(160deg,#0a1220 0%,#0d1626 45%,#0a0f1a 100%);
   display:flex;flex-direction:column}
-.icons{display:grid;grid-template-columns:repeat(auto-fill,86px);gap:6px;padding:14px 12px 0;align-content:start}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,86px);gap:6px;padding:14px 12px 0;align-content:start;
+  position:absolute;top:0;left:0;right:0;z-index:0}
 .dicon{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;background:none;border:0;
   color:#dfe8f5;font-size:11px;text-align:center;line-height:1.2;transition:background .16s,transform .16s}
 .dicon:active{transform:scale(.94);background:rgba(255,255,255,.08)}
 .dicon .gl{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;
   background:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.14);
   box-shadow:0 8px 20px -12px #000}
-.winlayer{flex:1;position:relative;overflow:hidden}
+.winlayer{flex:1;position:relative;overflow:hidden;z-index:1}
 
 /* window */
 .win{position:absolute;display:flex;flex-direction:column;min-width:220px;min-height:150px;
@@ -118,3 +119,89 @@ button,input{font:inherit;color:inherit}
 .frow .ic svg{width:15px;height:15px;color:#a9c2e6}
 .startmenu .it .gl svg{width:16px;height:16px;color:#cfe0ff}
 .title .btn svg{width:12px;height:12px}
+
+/* light desktop theme */
+body.light{--desk-bg:#eef2f8;--desk-fg:#0d1726}
+body.light .wall{background:radial-gradient(1200px 600px at 20% -10%, #cfe0ff 0%, transparent 60%),radial-gradient(900px 500px at 90% 10%, #e6d9ff 0%, transparent 55%),linear-gradient(160deg,#eef3fa 0%,#e6edf7 45%,#dfe8f4 100%)}
+body.light .dicon{color:#243447}
+body.light .dicon .gl{background:linear-gradient(150deg,rgba(255,255,255,.9),rgba(255,255,255,.55));border-color:rgba(20,40,70,.12)}
+body.light .dicon .gl svg{color:#2b4a7a}
+body.light .win{background:rgba(255,255,255,.96);border-color:rgba(20,40,70,.12);color:#0d1726}
+body.light .title{background:rgba(20,40,70,.04);border-bottom-color:rgba(20,40,70,.08)}
+body.light .title .nm{color:#0d1726}
+body.light .title .btn{color:#33455e}
+body.light .taskbar{background:rgba(255,255,255,.9);border-top-color:rgba(20,40,70,.1)}
+body.light .tasks button{background:rgba(20,40,70,.05);border-color:rgba(20,40,70,.1);color:#1c2b3f}
+body.light .tray{color:#41536b}
+body.light .kbtoolbar,body.light .cmdbar{background:rgba(255,255,255,.92);border-top-color:rgba(20,40,70,.1)}
+body.light .kbtoolbar button{background:rgba(20,40,70,.06);border-color:rgba(20,40,70,.1);color:#1c2b3f}
+body.light .cmdbar input{background:#fff;border-color:rgba(20,40,70,.15);color:#0d1726}
+body.light .startmenu{background:rgba(255,255,255,.98);border-color:rgba(20,40,70,.12)}
+body.light .startmenu .it{color:#16233a}
+body.light .startmenu .it .gl{background:rgba(20,40,70,.06)}
+body.light .ssearch input{background:#f2f6fc;border-color:rgba(20,40,70,.14);color:#0d1726}
+body.light .frow .nm{color:#16233a}
+body.light .mt,body.light .crumb{color:#5b6d85}
+body.light .term{background:#0b1220}
+
+/* v0.6: keyboard toggle button in taskbar */
+.kbtoggle{display:flex;align-items:center;justify-content:center;width:40px;height:34px;border-radius:9px;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;font-size:16px;
+  margin-left:6px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.kbtoggle:hover{background:rgba(255,255,255,.12)}
+.kbtoggle:active{transform:scale(.94)}
+.kbtoggle.on{background:rgba(79,124,255,.55);border-color:rgba(79,124,255,.9)}
+body.light .kbtoggle{border-color:rgba(0,0,0,.14);background:rgba(0,0,0,.05)}
+/* v0.6: window open animation */
+@keyframes zdWinIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.win{animation:zdWinIn .13s ease-out}
+@media (prefers-reduced-motion:reduce){.win{animation:none}}
+
+.tbico{display:inline-flex;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.tbico svg{width:14px;height:14px}
+
+/* v0.6: PC-style window chrome (menu bar, toolbar, status bar) */
+.menubar{display:flex;align-items:center;gap:2px;padding:2px 6px;border-bottom:1px solid rgba(255,255,255,.07);
+  background:rgba(255,255,255,.02);flex:none;font-size:11.5px;user-select:none}
+.menubar .mb{padding:4px 9px;border-radius:5px;cursor:pointer;opacity:.9}
+.menubar .mb:hover,.menubar .mb.on{background:rgba(79,124,255,.35)}
+.menudrop{position:fixed;z-index:9999;min-width:190px;padding:5px;border-radius:9px;
+  background:#111a2b;border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 40px rgba(0,0,0,.5);font-size:12.5px}
+.menudrop .mi{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:7px 10px;border-radius:6px;cursor:pointer;color:#e6edf8}
+.menudrop .mi:hover{background:rgba(79,124,255,.32)}
+.menudrop .mi .k{opacity:.55;font-size:11px}
+.menudrop .mi.off{opacity:.38;pointer-events:none}
+.menudrop .sep{height:1px;margin:4px 6px;background:rgba(255,255,255,.1)}
+.wintoolbar{display:flex;align-items:center;gap:4px;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.07);
+  background:rgba(255,255,255,.015);flex:none;overflow-x:auto;scrollbar-width:none}
+.wintoolbar::-webkit-scrollbar{display:none}
+.wintoolbar .tbtn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 8px;border-radius:6px;
+  border:1px solid transparent;background:transparent;color:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.wintoolbar .tbtn svg{width:14px;height:14px}
+.wintoolbar .tbtn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.1)}
+.wintoolbar .tbtn:active{background:rgba(79,124,255,.35)}
+.wintoolbar .tsep{width:1px;height:18px;background:rgba(255,255,255,.1);margin:0 3px}
+.wintoolbar .tsearch{flex:1;min-width:90px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(0,0,0,.25);color:inherit;padding:0 8px;font-size:11.5px}
+.statusbar{flex:none;display:flex;align-items:center;gap:10px;padding:3px 8px;font-size:10.5px;opacity:.8;
+  border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);white-space:nowrap;overflow:hidden}
+.statusbar .sb2{margin-left:auto;opacity:.85}
+body.light .menubar,body.light .wintoolbar,body.light .statusbar{background:rgba(20,40,70,.03);border-color:rgba(20,40,70,.09)}
+body.light .menudrop{background:#fff;border-color:rgba(20,40,70,.15);box-shadow:0 18px 40px rgba(20,40,70,.22)}
+body.light .menudrop .mi{color:#12203a}
+body.light .wintoolbar .tsearch{background:#fff;border-color:rgba(20,40,70,.18)}
+body.light .wintoolbar .tbtn:hover{background:rgba(20,40,70,.07)}
+
+/* v0.6 fix: keyboard toolbar default band (display:flex isko override kar raha tha) */
+.kbtoolbar.hide{display:none!important}
+/* v0.6: landscape phone par jagah bachao */
+@media (orientation:landscape) and (max-height:520px){
+  .taskbar{height:46px}
+  .cmdbar{padding:5px 8px}
+  .cmdbar input{padding:8px 11px;font-size:12.5px}
+  .cmdbar button{padding:0 14px;font-size:12.5px}
+  .kbtoolbar{padding:4px 6px}
+  .kbtoolbar button{min-width:36px;padding:6px 8px;font-size:11.5px}
+  .icons{gap:10px;padding:8px}
+  .icons .dicon{padding:8px 6px}
+}
