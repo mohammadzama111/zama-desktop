@@ -1,15 +1,212 @@
 {
-  "version": 1,
-  "apps": [
-    {"id":"files","name":"File Manager","cat":"Files","size":"built-in","builtin":true,"desc":"Phone ki asli files - browse, rename, delete"},
-    {"id":"terminal","name":"Terminal","cat":"Dev","size":"built-in","builtin":true,"desc":"Android ka asli shell - ls, cd, cat, df"},
-    {"id":"editor","name":"Text Editor","cat":"Office","size":"built-in","builtin":true,"desc":"Text file kholo aur save karo"},
-    {"id":"notes","name":"Notes","cat":"Office","size":"built-in","builtin":true,"desc":"Quick notes, phone me save"},
-    {"id":"browser","name":"Browser","cat":"Internet","size":"built-in","builtin":true,"desc":"Web window"},
-    {"id":"calc","name":"Calculator","cat":"Tools","size":"0.1 MB","desc":"Basic + percent calculator"},
-    {"id":"pdf","name":"PDF Reader","cat":"Office","size":"0.1 MB","desc":"PDF kholo aur padho (phone ka viewer)"},
-    {"id":"media","name":"Media Player","cat":"Media","size":"0.1 MB","desc":"Video/audio file chalao"},
-    {"id":"archive","name":"Archive","cat":"Tools","size":"0.1 MB","desc":"ZIP kholo aur banao"},
-    {"id":"snap","name":"Screenshot","cat":"Tools","size":"0.1 MB","desc":"Desktop ka screenshot save karo"}
-  ]
+ "version": 1,
+ "apps": [
+  {
+   "id": "files",
+   "name": "File Manager",
+   "cat": "Files",
+   "size": "built-in",
+   "builtin": true,
+   "desc": "Phone ki asli files - browse, rename, delete"
+  },
+  {
+   "id": "terminal",
+   "name": "Terminal",
+   "cat": "Dev",
+   "size": "built-in",
+   "builtin": true,
+   "desc": "Android ka asli shell - ls, cd, cat, df"
+  },
+  {
+   "id": "editor",
+   "name": "Text Editor",
+   "cat": "Office",
+   "size": "built-in",
+   "builtin": true,
+   "desc": "Text file kholo aur save karo"
+  },
+  {
+   "id": "notes",
+   "name": "Notes",
+   "cat": "Office",
+   "size": "built-in",
+   "builtin": true,
+   "desc": "Quick notes, phone me save"
+  },
+  {
+   "id": "browser",
+   "name": "Browser",
+   "cat": "Internet",
+   "size": "built-in",
+   "builtin": true,
+   "desc": "Web window"
+  },
+  {
+   "id": "calc",
+   "name": "Calculator",
+   "cat": "Tools",
+   "size": "0.1 MB",
+   "desc": "Basic + percent calculator"
+  },
+  {
+   "id": "pdf",
+   "name": "PDF Reader",
+   "cat": "Office",
+   "size": "0.1 MB",
+   "desc": "PDF kholo aur padho (phone ka viewer)"
+  },
+  {
+   "id": "media",
+   "name": "Media Player",
+   "cat": "Media",
+   "size": "0.1 MB",
+   "desc": "Video/audio file chalao"
+  },
+  {
+   "id": "archive",
+   "name": "Archive",
+   "cat": "Tools",
+   "size": "0.1 MB",
+   "desc": "ZIP kholo aur banao"
+  },
+  {
+   "id": "snap",
+   "name": "Screenshot",
+   "cat": "Tools",
+   "size": "0.1 MB",
+   "desc": "Desktop ka screenshot save karo"
+  },
+  {
+   "id": "g-godot",
+   "name": "Godot",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "2 GB (sirf editor)",
+   "phone": "nahi",
+   "desc": "3D/2D engine. 3 GB phone par khulega par kaam nahi karega - editor akela 2 GB RAM maangta hai. Android editor arm64-only hai.",
+   "link": "https://godotengine.org/download"
+  },
+  {
+   "id": "g-gdevelop",
+   "name": "GDevelop",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "4 GB",
+   "phone": "nahi",
+   "desc": "No-code 2D/3D game maker. Desktop editor hai, phone par nahi chalta.",
+   "link": "https://gdevelop.io/download"
+  },
+  {
+   "id": "g-defold",
+   "name": "Defold",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "1 GB",
+   "phone": "nahi",
+   "desc": "Halka 2D/3D engine. Editor PC/Mac/Linux ke liye - phone par nahi.",
+   "link": "https://defold.com/download/"
+  },
+  {
+   "id": "g-solar2d",
+   "name": "Solar2D",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "1 GB",
+   "phone": "nahi",
+   "desc": "Corona ka fork, Lua 2D. Editor PC par.",
+   "link": "https://solar2d.com/"
+  },
+  {
+   "id": "g-libgdx",
+   "name": "libGDX",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "2 GB + JDK",
+   "phone": "nahi",
+   "desc": "Java game framework. JDK + Gradle PC par chahiye.",
+   "link": "https://libgdx.com/"
+  },
+  {
+   "id": "g-stride",
+   "name": "Stride",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "4 GB",
+   "phone": "nahi",
+   "desc": "C# 3D engine. Windows-only editor.",
+   "link": "https://www.stride3d.net/"
+  },
+  {
+   "id": "g-cocos",
+   "name": "Cocos2d-x",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "2 GB",
+   "phone": "nahi",
+   "desc": "C++ 2D engine. PC par build hota hai.",
+   "link": "https://www.cocos.com/en/"
+  },
+  {
+   "id": "g-torque2d",
+   "name": "Torque2D",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "1 GB",
+   "phone": "nahi",
+   "desc": "Purana 2D engine, Windows editor.",
+   "link": "https://github.com/TorqueGameEngines/Torque2D"
+  },
+  {
+   "id": "g-haxeflixel",
+   "name": "HaxeFlixel",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "512 MB",
+   "phone": "nahi (abhi)",
+   "desc": "Halka 2D framework. Linux layer aane ke baad phone par chal sakta hai - abhi nahi.",
+   "link": "https://haxeflixel.com/"
+  },
+  {
+   "id": "g-love",
+   "name": "LOVE (love2d)",
+   "cat": "Game",
+   "external": true,
+   "size": "PC tool",
+   "ram": "256 MB",
+   "phone": "nahi (abhi)",
+   "desc": "Sabse halka 2D engine (Lua). Linux layer me chal jayega - abhi nahi.",
+   "link": "https://love2d.org/"
+  },
+  {
+   "id": "g-tic80",
+   "name": "TIC-80",
+   "cat": "Game",
+   "external": true,
+   "size": "Android APK",
+   "ram": "64 MB",
+   "phone": "haan",
+   "desc": "Chhota retro fantasy console. Android build GitHub par hai - phone par chal jayega.",
+   "link": "https://github.com/nesbox/TIC-80/releases"
+  },
+  {
+   "id": "g-microstudio",
+   "name": "microStudio",
+   "cat": "Game",
+   "external": true,
+   "size": "Browser",
+   "ram": "100 MB",
+   "phone": "haan",
+   "desc": "Browser me chalne wala game studio - phone par browser se khul jata hai.",
+   "link": "https://microstudio.dev/"
+  }
+ ]
 }

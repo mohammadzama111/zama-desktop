@@ -429,7 +429,19 @@
     { id: 'pdf', name: 'PDF Reader', cat: 'Office', size: '1.2 MB', desc: 'PDF kholo aur padho (offline)' },
     { id: 'media', name: 'Media Player', cat: 'Media', size: '0.2 MB', desc: 'Video/audio file chalao' },
     { id: 'archive', name: 'Archive', cat: 'Tools', size: '0.3 MB', desc: 'ZIP kholo aur banao' },
-    { id: 'snap', name: 'Screenshot', cat: 'Tools', size: '0.1 MB', desc: 'Desktop ka screenshot /sdcard me save' }
+    { id: 'snap', name: 'Screenshot', cat: 'Tools', size: '0.1 MB', desc: 'Desktop ka screenshot /sdcard me save' },
+    {"id": "g-godot", "name": "Godot", "cat": "Game", "external": true, "size": "PC tool", "ram": "2 GB (sirf editor)", "phone": "nahi", "desc": "3D/2D engine. 3 GB phone par khulega par kaam nahi karega - editor akela 2 GB RAM maangta hai. Android editor arm64-only hai.", "link": "https://godotengine.org/download"},
+    {"id": "g-gdevelop", "name": "GDevelop", "cat": "Game", "external": true, "size": "PC tool", "ram": "4 GB", "phone": "nahi", "desc": "No-code 2D/3D game maker. Desktop editor hai, phone par nahi chalta.", "link": "https://gdevelop.io/download"},
+    {"id": "g-defold", "name": "Defold", "cat": "Game", "external": true, "size": "PC tool", "ram": "1 GB", "phone": "nahi", "desc": "Halka 2D/3D engine. Editor PC/Mac/Linux ke liye - phone par nahi.", "link": "https://defold.com/download/"},
+    {"id": "g-solar2d", "name": "Solar2D", "cat": "Game", "external": true, "size": "PC tool", "ram": "1 GB", "phone": "nahi", "desc": "Corona ka fork, Lua 2D. Editor PC par.", "link": "https://solar2d.com/"},
+    {"id": "g-libgdx", "name": "libGDX", "cat": "Game", "external": true, "size": "PC tool", "ram": "2 GB + JDK", "phone": "nahi", "desc": "Java game framework. JDK + Gradle PC par chahiye.", "link": "https://libgdx.com/"},
+    {"id": "g-stride", "name": "Stride", "cat": "Game", "external": true, "size": "PC tool", "ram": "4 GB", "phone": "nahi", "desc": "C# 3D engine. Windows-only editor.", "link": "https://www.stride3d.net/"},
+    {"id": "g-cocos", "name": "Cocos2d-x", "cat": "Game", "external": true, "size": "PC tool", "ram": "2 GB", "phone": "nahi", "desc": "C++ 2D engine. PC par build hota hai.", "link": "https://www.cocos.com/en/"},
+    {"id": "g-torque2d", "name": "Torque2D", "cat": "Game", "external": true, "size": "PC tool", "ram": "1 GB", "phone": "nahi", "desc": "Purana 2D engine, Windows editor.", "link": "https://github.com/TorqueGameEngines/Torque2D"},
+    {"id": "g-haxeflixel", "name": "HaxeFlixel", "cat": "Game", "external": true, "size": "PC tool", "ram": "512 MB", "phone": "nahi (abhi)", "desc": "Halka 2D framework. Linux layer aane ke baad phone par chal sakta hai - abhi nahi.", "link": "https://haxeflixel.com/"},
+    {"id": "g-love", "name": "LOVE (love2d)", "cat": "Game", "external": true, "size": "PC tool", "ram": "256 MB", "phone": "nahi (abhi)", "desc": "Sabse halka 2D engine (Lua). Linux layer me chal jayega - abhi nahi.", "link": "https://love2d.org/"},
+    {"id": "g-tic80", "name": "TIC-80", "cat": "Game", "external": true, "size": "Android APK", "ram": "64 MB", "phone": "haan", "desc": "Chhota retro fantasy console. Android build GitHub par hai - phone par chal jayega.", "link": "https://github.com/nesbox/TIC-80/releases"},
+    {"id": "g-microstudio", "name": "microStudio", "cat": "Game", "external": true, "size": "Browser", "ram": "100 MB", "phone": "haan", "desc": "Browser me chalne wala game studio - phone par browser se khul jata hai.", "link": "https://microstudio.dev/"}
   ];
   var CATALOG = CATALOG_DEFAULT;
   if (B && B.catalog) {
@@ -447,7 +459,7 @@
       var root = el('div', 'files');
       rec.body.appendChild(root);
       var cat = filterCat || 'All';
-      var cats = ['All', 'Files', 'Internet', 'Office', 'Media', 'Tools', 'Dev'];
+      var cats = ['All', 'Files', 'Internet', 'Office', 'Media', 'Tools', 'Dev', 'Game'];
       function render() {
         var inst = installedSet();
         root.innerHTML = '<div class="crumb" style="gap:8px">' + cats.map(function (c) {
@@ -456,12 +468,25 @@
         }).join('') + '</div>';
         CATALOG.filter(function (a) { return cat === 'All' || a.cat === cat; }).forEach(function (a) {
           var on = a.builtin || inst.indexOf(a.id) >= 0;
+          var meta = [];
+          if (a.ram) meta.push('RAM: ' + a.ram);
+          if (a.phone) meta.push('phone par: ' + a.phone);
+          var badge = '';
+          if (a.phone === 'nahi') badge = '<span style="color:#f59e0b">bhaari</span> · ';
+          else if (a.phone === 'haan') badge = '<span style="color:#22c55e">phone par chalega</span> · ';
           var row = el('div', 'frow');
           row.innerHTML = '<div class="ic">' + ico(a.id in ICO ? a.id : (on ? 'check' : 'install')) + '</div>' +
-            '<div class="nm" style="white-space:normal"><b>' + esc(a.name) + '</b><div class="mt">' + esc(a.desc) + ' · ' + esc(a.size) + '</div></div>' +
+            '<div class="nm" style="white-space:normal"><b>' + esc(a.name) + '</b><div class="mt">' + badge +
+            esc(a.desc) + (meta.length ? '<br>' + esc(meta.join(' · ')) : '') + '</div></div>' +
             '<button class="btn" style="padding:7px 12px;border-radius:9px;border:0;font-size:12px;font-weight:700;' +
-            (on ? 'background:rgba(255,255,255,.1);color:#a7b6cc' : 'background:#4f7cff;color:#fff') + '">' + (on ? 'Kholo' : 'Install') + '</button>';
+            (a.external ? 'background:rgba(255,255,255,.1);color:#e8eef7' : (on ? 'background:rgba(255,255,255,.1);color:#a7b6cc' : 'background:#4f7cff;color:#fff')) + '">' +
+            (a.external ? 'Site' : (on ? 'Kholo' : 'Install')) + '</button>';
           row.querySelector('button').onclick = function () {
+            if (a.external) {
+              if (B && B.openBrowser) B.openBrowser(a.link);
+              else toast('Link: ' + a.link);
+              return;
+            }
             if (on) { openApp(a.id); return; }
             install(a);
           };
